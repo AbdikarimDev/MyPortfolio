@@ -1,35 +1,29 @@
 /**
- * ABDIKARIM — DARK COMPILE PORTFOLIO
- * Sidewave-inspired: full-viewport scroll-snap · cinematic loader
- * Dark #080808 · Magenta #FF006E · Lime #C8FF00 · Off-white #F0EBE0
- *
- * Drop-in replacement for your Portfolio.jsx
- * Keep all your existing imports for assets at the top.
- *
- * Required packages (same as before):
- *   @react-three/fiber  @react-three/drei  three
- *   framer-motion  phosphor-react  react-hot-toast
- *   react-photo-view  lenis  @emailjs/browser
+ * ABDIKARIM — CINEMATIC 3D PORTFOLIO
+ * Video scrubbing · Three.js · Lenis smooth scroll
+ * Aesthetic: Deep space · Electric cyan · Brutal type
  */
 
 import React, {
   useState, useEffect, useRef, useCallback, Suspense,
-} from "react"; 
+} from "react";
+// import emailjs from "@emailjs/browser";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Float, PerspectiveCamera } from "@react-three/drei";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { Float, Sparkles, Stars, MeshDistortMaterial, PerspectiveCamera } from "@react-three/drei";
+import { motion, AnimatePresence, useInView } from "framer-motion";
 import * as THREE from "three";
 import {
   EnvelopeSimple, GlobeHemisphereEast,
   LinkedinLogo, GithubLogo, TwitterLogo,
-  ArrowUpRight, ArrowRight, ArrowDown,
-  Code, Wrench, Rocket,
+  ArrowUpRight, ArrowRight,
 } from "phosphor-react";
 import toast, { Toaster } from "react-hot-toast";
 import { PhotoProvider, PhotoView } from "react-photo-view";
 import "react-photo-view/dist/react-photo-view.css";
+import Lenis from "lenis";
 
-// ─── Assets — keep your existing imports ────────────────────────────────────
+// ─── Assets ─────────────────────────────────────────────────────────────────
+import bgVideo    from "./assets/background.mp4";
 import image      from "./assets/aaa.png";
 import system     from "./assets/system.png";
 import system2    from "./assets/system2.png";
@@ -44,1480 +38,1159 @@ import getImg     from "./assets/get.jpg";
 import dashImg    from "./assets/dash.jpg";
 import logoImg    from "./assets/logo.jpg";
 import moshify    from "./assets/moshify.png";
-import abdikarim  from "./assets/Me.png";
+import meImg      from "./assets/Me.png";
 import RepairShop from "./assets/RepairShop.png";
 
-// ─── Design Tokens ────────────────────────────────────────────────────────────
-const BASE   = "#080808";
-const MAG    = "#FF006E";
-const LIME   = "#C8FF00";
-const WHITE  = "#F0EBE0";
-const MUTED  = "#5A5550";
-const PANEL  = "#111111";
-const BORDER = "rgba(240,235,224,0.08)";
+// ─── Tokens ──────────────────────────────────────────────────────────────────
+const C = {
+  bg:     "#02020a",
+  cyan:   "#00f0ff",
+  cyanD:  "#007a85",
+  white:  "#f4f0e8",
+  muted:  "#3a3a45",
+  border: "rgba(0,240,255,0.12)",
+};
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
-const SKILLS_FRONT  = ["React", "Vue 3", "TypeScript", "JavaScript", "HTML / CSS", "React Native"];
-const SKILLS_STYLE  = ["Tailwind CSS", "Figma"];
-const SKILLS_BACK   = ["Firebase", "Laravel"];
-const SKILLS_TOOLS  = ["Git / GitHub", "Vite", "Postman", "Pinia"];
+// ─── Data ────────────────────────────────────────────────────────────────────
+const SKILLS = [
+  { name: "React",        cat: "Frontend",   pct: 100 },
+  { name: "Vue 3",        cat: "Frontend",   pct: 95  },
+  { name: "TypeScript",   cat: "Language",   pct: 90  },
+  { name: "JavaScript",   cat: "Language",   pct: 95  },
+  { name: "React Native", cat: "Mobile",     pct: 85  },
+  { name: "Tailwind CSS", cat: "Styling",    pct: 92  },
+  { name: "HTML / CSS",   cat: "Foundation", pct: 98  },
+  { name: "Figma",        cat: "Design",     pct: 80  },
+  { name: "Firebase",     cat: "Backend",    pct: 82  },
+  { name: "Laravel",      cat: "Backend",    pct: 70  },
+  { name: "Pinia",        cat: "State",      pct: 80  },
+  { name: "Git / GitHub", cat: "Tools",      pct: 88  },
+  { name: "Vite",         cat: "Build",      pct: 85  },
+  { name: "Postman",      cat: "Tools",      pct: 78  },
+];
 
 const FEATURED = [
   {
-    id: 1, num: "01", title: "Client Dashboard",
+    id: 1, num: "01", title: "CLIENT\nDASHBOARD",
     sub: "Metrics & Contributions Manager",
     desc: "Full CRUD dashboard for tracking user contributions with real-time Firebase sync. Metrics overview, filterable history, and secure authentication.",
-    tags: ["React","Firebase","Tailwind CSS","JavaScript"],
+    tags: ["React", "Firebase", "Tailwind CSS", "JavaScript"],
     shots: [system2, system, system3],
-    accent: MAG,
+    year: "2024",
   },
   {
-    id: 2, num: "02", title: "DailyTrack",
+    id: 2, num: "02", title: "DAILY\nTRACK",
     sub: "Expense & Inventory System",
-    desc: "Business tool for tracking daily expenses and inventory in real time. Full CRUD with filters, edit/delete, live cost totals, dark mode, and responsive design.",
-    tags: ["React","Firebase","Tailwind CSS","JavaScript"],
+    desc: "Business tool for tracking daily expenses and inventory in real time. Full CRUD, filters, live cost totals, dark mode, and responsive design.",
+    tags: ["React", "Firebase", "Tailwind CSS", "JavaScript"],
     shots: [loginImg, addImg, viewImg],
-    accent: LIME,
+    year: "2024",
   },
   {
-    id: 3, num: "03", title: "FreshBowl",
+    id: 3, num: "03", title: "FRESH\nBOWL",
     sub: "Mobile App — React Native",
-    desc: "End-to-end mobile UI for a food ordering app — onboarding, browsing, checkout, and order tracking. Designed for clarity and conversion.",
-    tags: ["React Native","TypeScript","Tailwind CSS","Figma"],
+    desc: "End-to-end mobile UI for a food ordering app. Onboarding, browsing, checkout, and order tracking — designed for clarity and conversion.",
+    tags: ["React Native", "TypeScript", "Tailwind CSS", "Figma"],
     shots: [logoImg, nameImg, getImg, dashImg],
-    accent: WHITE,
+    year: "2024",
   },
 ];
 
-const PUBLIC_PROJECTS = [
-  { id:4, num:"04", title:"NovaPOS",   sub:"Point of Sale System",   tags:["Vue 3","Firebase","Tailwind CSS"], img:RepairShop, link:"https://calculation-proj.vercel.app/" },
-  { id:5, num:"05", title:"TaskFlow",  sub:"Real-Time Task Manager",  tags:["Vue 3","Pinia","Firebase"],        img:todoImage,  link:"https://pinia-todo-list-three.vercel.app/" },
-  { id:6, num:"06", title:"Moshify",   sub:"SaaS Landing Page",       tags:["HTML","CSS","Tailwind CSS"],       img:moshify,    link:"https://moshify-tau.vercel.app/" },
-  { id:7, num:"07", title:"Whitepace", sub:"SaaS Landing Page UI",    tags:["HTML","CSS","Tailwind CSS"],       img:whiteSpace, link:"https://whitespace12.vercel.app/" },
+const PUBLIC = [
+  { id: 4, num: "04", title: "NovaPOS",   sub: "Point of Sale System",   tags: ["Vue 3","Firebase","Tailwind"],  img: RepairShop, link: "https://calculation-proj.vercel.app/" },
+  { id: 5, num: "05", title: "TaskFlow",  sub: "Real-Time Task Manager",  tags: ["Vue 3","Pinia","Firebase"],    img: todoImage,  link: "https://pinia-todo-list-three.vercel.app/" },
+  { id: 6, num: "06", title: "Moshify",   sub: "SaaS Landing Page",       tags: ["HTML","CSS","Tailwind"],      img: moshify,    link: "https://moshify-tau.vercel.app/" },
+  { id: 7, num: "07", title: "Whitepace", sub: "SaaS Landing Page UI",    tags: ["HTML","CSS","Tailwind","JS"], img: whiteSpace, link: "https://whitespace12.vercel.app/" },
 ];
 
-const PROCESS_STEPS = [
-  {
-    num: "01", label: "THINK",
-    title: "Research & Strategy",
-    desc: "Every project starts with understanding — the user, the problem, the goal. I map out the architecture and UI flow before writing a single line of code.",
-    tags: ["Figma", "User Flow", "Wireframe"],
-    icon: "💡",
-  },
-  {
-    num: "02", label: "BUILD",
-    title: "Design & Develop",
-    desc: "Component-first development. Clean, typed code. I build fast with React or Vue, wire up the backend, and make sure everything is responsive by default.",
-    tags: ["React", "TypeScript", "Firebase"],
-    icon: "⚡",
-  },
-  {
-    num: "03", label: "SHIP",
-    title: "Test & Deploy",
-    desc: "Performance audit, cross-browser check, then deploy. I use Vercel for instant CI/CD. The product goes live fast and stays reliable.",
-    tags: ["Vercel", "Git", "Testing"],
-    icon: "🚀",
-  },
-];
+const SECTIONS = ["home","about","skills","projects","contact"];
 
-// ─── Global Styles ─────────────────────────────────────────────────────────────
-const GlobalStyles = () => {
+// ════════════════════════════════════════════════════════════════
+// GLOBAL STYLES
+// ════════════════════════════════════════════════════════════════
+const G = () => {
   useEffect(() => {
     const link = document.createElement("link");
-    link.href = "https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap";
-    link.rel  = "stylesheet";
+    link.href = "https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Unbounded:wght@200;300;400;700;900&display=swap";
+    link.rel = "stylesheet";
     document.head.appendChild(link);
 
     const s = document.createElement("style");
     s.textContent = `
       *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
-      html { scroll-behavior:smooth; }
+      html { scroll-behavior:auto; }
       body {
-        background:${BASE}; color:${WHITE};
-        font-family:'DM Sans',sans-serif;
+        background:${C.bg}; color:${C.white};
+        font-family:'Syne',sans-serif;
         cursor:none; overflow-x:hidden;
       }
-      ::-webkit-scrollbar { width:2px; }
-      ::-webkit-scrollbar-track { background:${BASE}; }
-      ::-webkit-scrollbar-thumb { background:${MAG}; }
-      ::selection { background:${MAG}; color:#fff; }
+      ::-webkit-scrollbar { width:1px; }
+      ::-webkit-scrollbar-track { background:${C.bg}; }
+      ::-webkit-scrollbar-thumb { background:${C.cyan}; }
+      ::selection { background:${C.cyan}; color:${C.bg}; }
 
-      .bb   { font-family:'Bebas Neue',sans-serif; }
-      .mono { font-family:'Space Mono',monospace; }
+      .f-display { font-family:'Unbounded',sans-serif; }
+      .f-mono    { font-family:'IBM Plex Mono',monospace; }
+      .f-syne    { font-family:'Syne',sans-serif; }
 
-      /* ── Cursor ── */
-      #cur-ring {
-        width:32px; height:32px;
-        border:1.5px solid ${MAG};
-        border-radius:0;
-        position:fixed; pointer-events:none; z-index:99999;
+      /* ── Cursor: crosshair reticle ── */
+      #c-outer {
+        width:38px; height:38px;
+        border:1px solid ${C.cyan};
+        position:fixed; pointer-events:none; z-index:999999;
+        transform:translate(-50%,-50%) rotate(0deg);
+        animation:reticle-spin 9s linear infinite;
+        transition:width .3s, height .3s, border-color .3s;
+      }
+      #c-outer::before,#c-outer::after {
+        content:''; position:absolute; background:${C.cyan};
+      }
+      #c-outer::before { width:7px;height:1px;top:50%;left:-9px;transform:translateY(-50%); }
+      #c-outer::after  { width:7px;height:1px;top:50%;right:-9px;transform:translateY(-50%); }
+      #c-inner {
+        width:4px;height:4px;background:${C.cyan};border-radius:50%;
+        position:fixed;pointer-events:none;z-index:999999;
         transform:translate(-50%,-50%);
-        transition:width .2s,height .2s,border-color .2s,background .2s,border-radius .2s;
-        mix-blend-mode:screen;
+        box-shadow:0 0 8px ${C.cyan},0 0 20px ${C.cyan}66;
       }
-      #cur-dot {
-        width:4px; height:4px; background:${MAG};
-        border-radius:50%;
-        position:fixed; pointer-events:none; z-index:99999;
+      #c-vline {
+        width:1px;height:7px;background:${C.cyan};
+        position:fixed;pointer-events:none;z-index:999999;
         transform:translate(-50%,-50%);
       }
-      #cur-ring.hov {
-        width:56px; height:56px;
-        border-color:${LIME};
-        background:rgba(200,255,0,0.04);
+      #c-hline {
+        width:7px;height:1px;background:${C.cyan};
+        position:fixed;pointer-events:none;z-index:999999;
+        transform:translate(-50%,-50%);
+      }
+      #c-outer.locked {
+        width:58px;height:58px;border-color:${C.white};
+        animation:none;
+        transform:translate(-50%,-50%) rotate(45deg);
+      }
+      @keyframes reticle-spin {
+        from{transform:translate(-50%,-50%) rotate(0deg)}
+        to  {transform:translate(-50%,-50%) rotate(360deg)}
       }
 
-      /* ── Noise overlay ── */
+      /* ── Video ── */
+      #vid-wrap {
+        position:fixed;inset:0;z-index:0;overflow:hidden;
+      }
+      #vid-wrap video {
+        position:absolute;inset:0;width:100%;height:100%;
+        object-fit:cover;opacity:0.4;
+        filter:saturate(0.25) brightness(0.5) contrast(1.3);
+      }
+      #vid-overlay {
+        position:absolute;inset:0;
+        background:linear-gradient(to bottom,
+          rgba(2,2,10,0.6) 0%,rgba(2,2,10,0.15) 35%,
+          rgba(2,2,10,0.15) 65%,rgba(2,2,10,0.8) 100%);
+      }
+      #vid-scan {
+        position:absolute;inset:0;pointer-events:none;opacity:0.05;
+        background:repeating-linear-gradient(0deg,transparent,transparent 2px,
+          rgba(0,240,255,0.2) 2px,rgba(0,240,255,0.2) 4px);
+      }
+
+      /* ── Three canvas ── */
+      #three-wrap { position:fixed;inset:0;z-index:1;pointer-events:none; }
+
+      /* ── Noise ── */
       #noise {
-        position:fixed; inset:0; pointer-events:none; z-index:9998; opacity:0.18;
+        position:fixed;inset:0;pointer-events:none;z-index:9997;opacity:0.14;
         background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+      }
+      #vig {
+        position:fixed;inset:0;pointer-events:none;z-index:2;
+        background:radial-gradient(ellipse at 50% 50%,transparent 30%,rgba(2,2,10,0.8) 100%);
+      }
+
+      /* ── Content ── */
+      #content { position:relative;z-index:10; }
+
+      /* ── Progress ── */
+      #prog {
+        position:fixed;top:0;left:0;height:1px;
+        background:${C.cyan};box-shadow:0 0 10px ${C.cyan};
+        z-index:9999;width:0%;transition:width .08s linear;
+      }
+
+      /* ── NAV ── */
+      #nav {
+        position:fixed;top:0;left:0;right:0;z-index:1000;
+        display:flex;align-items:center;justify-content:space-between;
+        padding:22px 56px;
+        border-bottom:1px solid rgba(0,240,255,0.05);
+        backdrop-filter:blur(22px);
+        background:rgba(2,2,10,0.55);
+        transition:padding .3s;
+      }
+      #nav.scrolled { padding:14px 56px; }
+
+      /* ── Side dots ── */
+      #side-left {
+        position:fixed;left:20px;top:50%;
+        transform:translateY(-50%);
+        z-index:1000;display:flex;flex-direction:column;gap:10px;align-items:center;
+      }
+      .s-dot {
+        width:3px;height:3px;border-radius:50%;
+        background:${C.muted};cursor:none;
+        transition:all .4s;position:relative;
+      }
+      .s-dot.active {
+        background:${C.cyan};height:26px;border-radius:2px;
+        box-shadow:0 0 10px ${C.cyan};
+      }
+      .s-dot-lbl {
+        position:absolute;left:14px;top:50%;transform:translateY(-50%);
+        font-family:'IBM Plex Mono',monospace;font-size:8px;
+        letter-spacing:.18em;text-transform:uppercase;
+        color:${C.cyan};white-space:nowrap;opacity:0;transition:opacity .2s;
+        pointer-events:none;
+      }
+      .s-dot.active .s-dot-lbl { opacity:1; }
+
+      /* ── Section ── */
+      .sec {
+        min-height:100vh;padding:130px 7vw 100px;
+        position:relative;display:flex;flex-direction:column;justify-content:center;
+      }
+
+      /* ── Eyebrow ── */
+      .eyebrow {
+        font-family:'IBM Plex Mono',monospace;
+        font-size:10px;letter-spacing:.28em;text-transform:uppercase;
+        color:${C.cyan};display:flex;align-items:center;gap:14px;
+        margin-bottom:28px;
+      }
+      .eyebrow::before {
+        content:'';display:inline-block;
+        width:30px;height:1px;background:${C.cyan};
+        box-shadow:0 0 8px ${C.cyan};
+      }
+
+      /* ── Ghost number ── */
+      .ghost {
+        position:absolute;right:4vw;bottom:-1vw;
+        font-family:'Unbounded',sans-serif;font-weight:900;
+        font-size:clamp(120px,20vw,260px);line-height:1;
+        color:transparent;-webkit-text-stroke:1px rgba(0,240,255,0.04);
+        user-select:none;pointer-events:none;z-index:0;
       }
 
       /* ── Loader ── */
       #loader {
-        position:fixed; inset:0; background:${BASE}; z-index:100000;
-        display:flex; flex-direction:column;
-        align-items:center; justify-content:center;
-        transition:clip-path 1.2s cubic-bezier(.77,0,.18,1);
-        clip-path:inset(0 0 0 0);
+        position:fixed;inset:0;z-index:100000;
+        background:${C.bg};
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        transition:opacity .8s ease,visibility .8s ease;
       }
-      #loader.done { clip-path:inset(0 0 100% 0); pointer-events:none; }
+      #loader.out{opacity:0;visibility:hidden;}
 
-      /* ── Left compile rail ── */
-      #left-rail {
-        position:fixed; left:0; top:0; bottom:0; width:48px;
-        background:${BASE}; border-right:1px solid ${BORDER};
-        display:flex; align-items:center; justify-content:center;
-        z-index:900; overflow:hidden;
+      .radar {
+        width:130px;height:130px;border:1px solid rgba(0,240,255,0.18);
+        border-radius:50%;position:relative;margin-bottom:48px;
       }
-      #rail-label {
-        writing-mode:vertical-rl; transform:rotate(180deg);
-        font-family:'Space Mono',monospace;
-        font-size:9px; letter-spacing:.22em; text-transform:uppercase;
-        color:${MAG}; transition:opacity .4s;
-        display:flex; align-items:center; gap:14px;
+      .radar::before{content:'';position:absolute;inset:14px;border:1px solid rgba(0,240,255,0.1);border-radius:50%;}
+      .radar::after {content:'';position:absolute;inset:30px;border:1px solid rgba(0,240,255,0.07);border-radius:50%;}
+      .r-sweep {
+        position:absolute;top:50%;left:50%;width:50%;height:1px;
+        background:linear-gradient(90deg,${C.cyan},transparent);
+        transform-origin:0 50%;animation:sweep 2s linear infinite;
+        box-shadow:0 0 8px ${C.cyan};
       }
-      #rail-label::before {
-        content:''; display:block; width:1px; height:32px; background:${MAG};
+      .r-dot {
+        position:absolute;top:50%;left:50%;width:5px;height:5px;
+        background:${C.cyan};border-radius:50%;
+        transform:translate(-50%,-50%);
+        box-shadow:0 0 14px ${C.cyan},0 0 30px ${C.cyan}66;
       }
+      .r-h{position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(0,240,255,0.07);}
+      .r-v{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(0,240,255,0.07);}
+      @keyframes sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 
-      /* ── Top progress bar ── */
-      #prog {
-        position:fixed; top:0; left:48px; right:0; height:2px;
-        background:${MAG}; z-index:2000; width:0%;
-        transition:width .1s linear;
-        box-shadow:0 0 12px ${MAG};
+      /* ── Divider marquee ── */
+      .div-line {
+        overflow:hidden;white-space:nowrap;padding:14px 0;
+        border-top:1px solid rgba(0,240,255,0.05);
+        border-bottom:1px solid rgba(0,240,255,0.05);
       }
+      .div-inner{display:inline-flex;animation:marquee-d 28s linear infinite;}
+      @keyframes marquee-d{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+      .div-item {
+        font-family:'IBM Plex Mono',monospace;
+        font-size:9px;letter-spacing:.24em;text-transform:uppercase;
+        color:rgba(0,240,255,0.2);padding:0 28px;
+        display:inline-flex;align-items:center;gap:28px;
+      }
+      .div-item::after{content:'✦';opacity:.4;font-size:7px;}
 
-      /* ── Dot nav ── */
-      #dot-nav {
-        position:fixed; right:24px; top:50%; transform:translateY(-50%);
-        z-index:1000; display:flex; flex-direction:column; gap:12px; align-items:flex-end;
+      /* ── Skill rows ── */
+      .sk-row {
+        display:flex;align-items:center;padding:15px 0;
+        border-bottom:1px solid rgba(0,240,255,0.05);
+        cursor:none;position:relative;overflow:hidden;
+        transition:padding .25s;
       }
-      .dot-wrap { display:flex; align-items:center; gap:8px; }
-      .dot-label {
-        font-family:'Space Mono',monospace; font-size:8px;
-        letter-spacing:.14em; text-transform:uppercase;
-        color:${MUTED}; opacity:0; transition:opacity .3s;
-        pointer-events:none;
+      .sk-row::before {
+        content:'';position:absolute;inset:0;
+        background:rgba(0,240,255,0.04);
+        transform:translateX(-100%);transition:transform .35s ease;
       }
-      .dot-wrap:hover .dot-label, .dot-wrap.active .dot-label { opacity:1; }
-      .dot-wrap.active .dot-label { color:${MAG}; }
-      .dot {
-        width:5px; height:5px;
-        border:1.5px solid ${MUTED};
-        background:transparent; cursor:none;
-        transition:all .3s;
-      }
-      .dot-wrap.active .dot {
-        background:${MAG}; border-color:${MAG};
-        height:18px;
-        box-shadow:0 0 8px ${MAG};
-      }
+      .sk-row:hover::before{transform:translateX(0);}
+      .sk-row:hover{padding-left:10px;}
+      .sk-row:hover .sk-nm{color:${C.cyan};}
+      .sk-num{font-family:'IBM Plex Mono',monospace;font-size:9px;color:${C.muted};width:30px;flex-shrink:0;letter-spacing:.1em;}
+      .sk-nm{font-family:'Unbounded',sans-serif;font-size:clamp(13px,1.5vw,17px);font-weight:300;color:${C.white};flex:1;transition:color .2s;position:relative;z-index:1;}
+      .sk-cat{font-family:'IBM Plex Mono',monospace;font-size:9px;color:${C.muted};letter-spacing:.12em;text-transform:uppercase;position:relative;z-index:1;}
+      .sk-bar{width:56px;height:1px;margin-left:20px;background:rgba(0,240,255,0.1);position:relative;z-index:1;flex-shrink:0;}
+      .sk-fill{height:100%;background:${C.cyan};box-shadow:0 0 6px ${C.cyan};}
 
-      /* ── Nav ── */
-      #nav {
-        position:fixed; top:0; left:48px; right:0; z-index:1000;
-        display:flex; align-items:center; justify-content:space-between;
-        padding:20px 48px;
-        border-bottom:1px solid ${BORDER};
-        background:${BASE};
+      /* ── Project cards ── */
+      .pc {
+        position:relative;overflow:hidden;
+        border:1px solid rgba(0,240,255,0.07);
+        background:rgba(4,4,18,0.45);
+        backdrop-filter:blur(14px);cursor:none;
+        transition:border-color .4s;
       }
+      .pc:hover{border-color:rgba(0,240,255,0.3);}
+      .pc-img {
+        width:100%;height:100%;object-fit:cover;display:block;
+        transition:transform .8s cubic-bezier(.22,1,.36,1),filter .4s;
+        filter:grayscale(55%) brightness(.65);
+      }
+      .pc:hover .pc-img{transform:scale(1.06);filter:grayscale(0%) brightness(.82);}
+      .pc-ov {
+        position:absolute;inset:0;
+        background:linear-gradient(to top,rgba(2,2,10,0.97) 0%,rgba(2,2,10,0.25) 55%,transparent 100%);
+        display:flex;flex-direction:column;justify-content:flex-end;
+        padding:28px 24px;
+        transform:translateY(6px);transition:transform .4s;
+      }
+      .pc:hover .pc-ov{transform:translateY(0);}
+      .pc-num{font-family:'IBM Plex Mono',monospace;font-size:9px;color:${C.cyan};letter-spacing:.2em;margin-bottom:8px;}
+      .pc-title{font-family:'Unbounded',sans-serif;font-size:clamp(18px,2.2vw,26px);font-weight:700;color:${C.white};line-height:.92;margin-bottom:10px;white-space:pre-line;}
+      .pc-sub{font-family:'IBM Plex Mono',monospace;font-size:9px;color:${C.cyan}77;letter-spacing:.1em;margin-bottom:12px;}
+      .pc-desc{font-size:12px;color:rgba(244,240,232,0.5);font-weight:300;line-height:1.8;max-height:0;overflow:hidden;transition:max-height .4s ease,opacity .4s;opacity:0;}
+      .pc:hover .pc-desc{max-height:80px;opacity:1;}
+      .pc-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px;}
+      .pc-tag{font-family:'IBM Plex Mono',monospace;font-size:7px;letter-spacing:.1em;text-transform:uppercase;color:${C.muted};border:1px solid rgba(0,240,255,0.1);padding:3px 9px;transition:border-color .2s,color .2s;}
+      .pc:hover .pc-tag{border-color:rgba(0,240,255,0.22);color:${C.cyan}88;}
 
-      /* ── Section base ── */
-      .section {
-        min-height:100vh;
-        padding:100px 7vw 80px 80px;
-        position:relative; overflow:hidden;
-        display:flex; flex-direction:column; justify-content:center;
+      /* ── Public rows ── */
+      .pub {
+        display:flex;align-items:center;padding:20px 0;
+        border-bottom:1px solid rgba(0,240,255,0.05);
+        cursor:none;position:relative;overflow:hidden;
+        text-decoration:none;color:inherit;
+        transition:padding .25s;
       }
-      .section-dark  { background:${BASE}; }
-      .section-panel { background:${PANEL}; }
-      .section-light { background:#F0EBE0; color:${BASE}; }
+      .pub::before{content:'';position:absolute;bottom:-1px;left:0;width:0;height:1px;background:${C.cyan};box-shadow:0 0 8px ${C.cyan};transition:width .5s ease;}
+      .pub:hover::before{width:100%;}
+      .pub:hover{padding-left:10px;}
+      .pub-num{font-family:'IBM Plex Mono',monospace;font-size:9px;color:${C.muted};width:34px;flex-shrink:0;letter-spacing:.1em;}
+      .pub-img{width:58px;height:38px;object-fit:cover;flex-shrink:0;filter:grayscale(75%) brightness(.55);margin-right:18px;transition:filter .3s;}
+      .pub:hover .pub-img{filter:grayscale(0%) brightness(.88);}
+      .pub-title{font-family:'Unbounded',sans-serif;font-size:clamp(13px,1.8vw,19px);font-weight:400;color:${C.white};flex:1;transition:color .2s;}
+      .pub:hover .pub-title{color:${C.cyan};}
+      .pub-sub{font-family:'IBM Plex Mono',monospace;font-size:8px;color:${C.muted};letter-spacing:.1em;margin-right:28px;}
+      .pub-arr{color:${C.muted};transition:color .2s,transform .2s;}
+      .pub:hover .pub-arr{color:${C.cyan};transform:translate(4px,-4px);}
 
-      /* ── Section divider ticker ── */
-      .ticker-bar {
-        background:${MAG}; padding:14px 0;
-        overflow:hidden; white-space:nowrap; width:100%;
+      /* ── CTA ── */
+      .cta {
+        display:inline-flex;align-items:center;gap:12px;
+        padding:17px 40px;background:transparent;
+        border:1px solid ${C.cyan};color:${C.cyan};
+        font-family:'Unbounded',sans-serif;font-size:12px;font-weight:400;
+        letter-spacing:.14em;text-transform:uppercase;
+        cursor:none;position:relative;overflow:hidden;transition:color .3s;
       }
-      .ticker-bar.lime { background:${LIME}; }
-      .ticker-inner { display:inline-flex; animation:ticker 22s linear infinite; }
-      @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
-      .ticker-item {
-        font-family:'Space Mono',monospace;
-        font-size:11px; letter-spacing:.18em; text-transform:uppercase;
-        color:#000; padding:0 32px;
+      .cta::before{content:'';position:absolute;inset:0;background:${C.cyan};transform:translateX(-100%);transition:transform .35s cubic-bezier(.77,0,.18,1);}
+      .cta:hover{color:${C.bg};}
+      .cta:hover::before{transform:translateX(0);}
+      .cta span,.cta svg{position:relative;z-index:1;}
+      .cta-ghost {
+        display:inline-flex;align-items:center;gap:12px;
+        padding:17px 40px;background:transparent;
+        border:1px solid rgba(244,240,232,0.1);color:rgba(244,240,232,0.45);
+        font-family:'Unbounded',sans-serif;font-size:12px;
+        letter-spacing:.14em;text-transform:uppercase;
+        cursor:none;transition:border-color .3s,color .3s;
       }
+      .cta-ghost:hover{border-color:rgba(244,240,232,0.3);color:${C.white};}
 
-      /* ── Ghost section number ── */
-      .ghost-num {
-        position:absolute; right:5vw; top:60px;
-        font-family:'Bebas Neue',sans-serif;
-        font-size:clamp(160px,22vw,300px); line-height:1;
-        color:transparent;
-        -webkit-text-stroke:1px rgba(240,235,224,0.04);
-        user-select:none; pointer-events:none;
-      }
-      .section-light .ghost-num {
-        -webkit-text-stroke:1px rgba(8,8,8,0.06);
-      }
+      /* ── Contact form ── */
+      .cf{border-bottom:1px solid rgba(0,240,255,0.08);position:relative;margin-bottom:22px;transition:border-color .3s;}
+      .cf:focus-within{border-color:${C.cyan};}
+      .cf input,.cf textarea{width:100%;background:transparent;border:none;outline:none;padding:28px 0 10px;font-size:14px;color:${C.white};font-family:'Syne',sans-serif;}
+      .cf textarea{resize:none;}
+      .cf label{position:absolute;top:16px;left:0;font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:${C.muted};pointer-events:none;transition:all .2s;}
+      .cf input:focus~label,.cf input:not(:placeholder-shown)~label,
+      .cf textarea:focus~label,.cf textarea:not(:placeholder-shown)~label{top:4px;font-size:8px;color:${C.cyan};}
+      .cf::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:${C.cyan};box-shadow:0 0 8px ${C.cyan};transform:scaleX(0);transition:transform .35s ease;transform-origin:left;}
+      .cf:focus-within::after{transform:scaleX(1);}
 
-      /* ── Section label ── */
-      .sec-label {
-        font-family:'Space Mono',monospace;
-        font-size:9px; letter-spacing:.24em; text-transform:uppercase;
-        color:${MAG}; display:flex; align-items:center; gap:12px;
-        margin-bottom:24px;
-      }
-      .sec-label::before {
-        content:''; display:inline-block; width:28px; height:1px; background:${MAG};
-      }
-      .section-light .sec-label { color:${BASE}; }
-      .section-light .sec-label::before { background:${BASE}; }
+      /* ── About photo ── */
+      .ap-wrap{position:relative;}
+      .ap-wrap::before{content:'';position:absolute;top:-10px;right:-10px;width:100%;height:100%;border:1px solid rgba(0,240,255,0.18);z-index:0;}
 
-      /* ── Glitch ── */
-      @keyframes glitch1 {
-        0%,94%,100%{clip-path:inset(0 0 100% 0);transform:translateX(0)}
-        95%{clip-path:inset(20% 0 50% 0);transform:translateX(-6px)}
-        97%{clip-path:inset(60% 0 10% 0);transform:translateX(6px)}
-        99%{clip-path:inset(40% 0 30% 0);transform:translateX(-3px)}
-      }
-      .glitch { position:relative; display:inline-block; }
-      .glitch::before,.glitch::after {
-        content:attr(data-text); position:absolute; top:0; left:0;
-        font-family:'Bebas Neue',sans-serif; font-size:inherit;
-        line-height:inherit; pointer-events:none;
-      }
-      .glitch::before { color:${MAG}; animation:glitch1 7s infinite 1s; }
-      .glitch::after  { color:${LIME}; animation:glitch1 7s infinite 2.1s; }
-
-      /* ── Skill chip ── */
-      .chip {
-        border:1px solid ${BORDER};
-        padding:10px 18px;
-        font-family:'Space Mono',monospace; font-size:10px;
-        letter-spacing:.1em; text-transform:uppercase; color:${MUTED};
-        background:transparent; position:relative; overflow:hidden;
-        cursor:none; transition:color .25s, border-color .25s;
-        display:inline-flex; align-items:center; gap:10px;
-      }
-      .chip::before {
-        content:''; position:absolute; inset:0;
-        background:${MAG};
-        transform:scaleX(0); transform-origin:left;
-        transition:transform .28s cubic-bezier(.77,0,.18,1);
-      }
-      .chip:hover { color:#fff; border-color:${MAG}; }
-      .chip:hover::before { transform:scaleX(1); }
-      .chip span { position:relative; z-index:1; }
-      .chip.lime::before { background:${LIME}; }
-      .chip.lime:hover { color:${BASE}; border-color:${LIME}; }
-
-      /* ── Project card ── */
-      .pcard {
-        border:1px solid ${BORDER};
-        background:${PANEL};
-        transition:border-color .3s, transform .3s;
-        position:relative;
-      }
-      .pcard:hover {
-        border-color:${MAG};
-        transform:translate(-4px,-4px);
-      }
-      .pcard::after {
-        content:''; position:absolute;
-        inset:4px -4px -4px 4px;
-        border:1px solid transparent;
-        transition:border-color .3s;
-        z-index:-1;
-      }
-      .pcard:hover::after { border-color:${MAG}; }
-
-      /* ── Form ── */
-      .ffield {
-        position:relative;
-        border-bottom:1px solid ${BORDER};
-        transition:border-color .3s;
-        margin-bottom:20px;
-      }
-      .ffield:focus-within { border-color:${MAG}; }
-      .ffield input, .ffield textarea {
-        width:100%; background:transparent; border:none; outline:none;
-        padding:28px 0 10px; font-size:14px; color:${WHITE};
-        font-family:'DM Sans',sans-serif;
-      }
-      .ffield label {
-        position:absolute; top:16px; left:0;
-        font-family:'Space Mono',monospace; font-size:9px;
-        letter-spacing:.18em; text-transform:uppercase; color:${MUTED};
-        pointer-events:none; transition:all .2s;
-      }
-      .ffield input:focus~label,
-      .ffield input:not(:placeholder-shown)~label,
-      .ffield textarea:focus~label,
-      .ffield textarea:not(:placeholder-shown)~label {
-        top:4px; font-size:8px; color:${MAG};
-      }
-
-      /* ── Buttons ── */
-      .btn-mag {
-        display:inline-flex; align-items:center; gap:10px;
-        padding:16px 40px; background:${MAG}; color:#fff;
-        border:none; cursor:none;
-        font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:.12em;
-        transition:background .2s, box-shadow .2s, letter-spacing .2s;
-      }
-      .btn-mag:hover {
-        background:#e0005f; letter-spacing:.18em;
-        box-shadow:0 0 24px rgba(255,0,110,.4);
-      }
-      .btn-outline {
-        display:inline-flex; align-items:center; gap:10px;
-        padding:16px 40px; background:transparent; color:${WHITE};
-        border:1px solid ${BORDER}; cursor:none;
-        font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:.12em;
-        transition:border-color .2s, color .2s, background .2s;
-      }
-      .btn-outline:hover { border-color:${LIME}; color:${LIME}; background:rgba(200,255,0,.04); }
-
-      /* ── Status pulse ── */
-      @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.85)} }
-      .pulse { animation:pulse 2s ease-in-out infinite; }
+      /* ── Ping ── */
+      @keyframes ping2{0%{transform:scale(1);opacity:1}100%{transform:scale(2.4);opacity:0}}
+      .ping2{animation:ping2 2s ease-out infinite;}
 
       /* ── Scroll hint ── */
-      @keyframes bounceY { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(10px)} }
-      .scroll-hint { animation:bounceY 2s ease-in-out infinite; }
+      @keyframes sdrop{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(8px)}}
+      .sdrop{animation:sdrop 2.2s ease-in-out infinite;}
 
-      /* ── Clip reveal ── */
-      .clip-reveal { clip-path:inset(0 100% 0 0); }
-      .clip-reveal.in { clip-path:inset(0 0% 0 0); transition:clip-path .9s cubic-bezier(.77,0,.18,1); }
-
-      /* ── Stat callout ── */
-      .stat-row {
-        display:flex; align-items:baseline; gap:20px;
-        padding:32px 0; border-bottom:1px solid ${BORDER};
-      }
-      .stat-num {
-        font-family:'Bebas Neue',sans-serif;
-        font-size:clamp(80px,12vw,160px);
-        line-height:.85; color:transparent;
-        -webkit-text-stroke:1.5px ${MAG};
-        flex-shrink:0;
-      }
-      .stat-label {
-        font-family:'Space Mono',monospace; font-size:10px;
-        letter-spacing:.2em; text-transform:uppercase; color:${MUTED};
-        max-width:200px; line-height:1.7;
-      }
-
-      /* ── Process card ── */
-      .process-card {
-        border:1px solid ${BORDER}; padding:40px 36px;
-        position:relative; overflow:hidden;
-        transition:border-color .3s;
-      }
-      .process-card::before {
-        content:''; position:absolute; top:0; left:0;
-        width:4px; height:0; background:${MAG};
-        transition:height .4s cubic-bezier(.77,0,.18,1);
-      }
-      .process-card:hover { border-color:${MAG}; }
-      .process-card:hover::before { height:100%; }
-
-      /* ── Open to work badge ── */
-      .otw-badge {
-        display:inline-flex; align-items:center; gap:8px;
-        border:1px solid ${BORDER}; padding:8px 16px;
-        font-family:'Space Mono',monospace; font-size:9px;
-        letter-spacing:.16em; text-transform:uppercase;
-        color:${MUTED};
-      }
-
-      /* ── Horizontal featured project ── */
-      .feat-project {
-        display:grid; grid-template-columns:55% 45%;
-        border-top:1px solid ${BORDER};
-        min-height:460px;
-      }
-      .feat-project:last-child { border-bottom:1px solid ${BORDER}; }
-
-      @media (max-width:768px) {
-        .section { padding:100px 24px 80px 24px; }
-        #left-rail { display:none; }
-        #prog { left:0; }
-        .feat-project { grid-template-columns:1fr; }
-        #nav { left:0; padding:20px 24px; }
-        #dot-nav { display:none; }
+      /* ── Mobile ── */
+      @media(max-width:768px){
+        .sec{padding:110px 24px 80px;}
+        #nav{padding:16px 24px;}
+        #side-left{display:none;}
+        .about-grid{grid-template-columns:1fr!important;}
+        .feat-grid{grid-template-columns:1fr!important;}
       }
     `;
     document.head.appendChild(s);
-    return () => { document.head.removeChild(s); };
+    return () => document.head.removeChild(s);
   }, []);
   return null;
 };
 
-// ─── Cursor ───────────────────────────────────────────────────────────────────
+// ════════════════════════════════════════════════════════════════
+// CURSOR
+// ════════════════════════════════════════════════════════════════
 const Cursor = () => {
-  const ring = useRef(null);
-  const dot  = useRef(null);
-  const m    = useRef({ x:0, y:0 });
-  const r    = useRef({ x:0, y:0 });
-  const raf  = useRef(null);
+  const outer = useRef(null);
+  const inner = useRef(null);
+  const vline = useRef(null);
+  const hline = useRef(null);
+  const m = useRef({ x:0, y:0 });
+  const o = useRef({ x:0, y:0 });
+  const raf = useRef(null);
 
   useEffect(() => {
-    const mv = e => {
+    const mv = (e) => {
       m.current = { x:e.clientX, y:e.clientY };
-      if (dot.current) {
-        dot.current.style.left = e.clientX + "px";
-        dot.current.style.top  = e.clientY + "px";
-      }
+      if (inner.current){ inner.current.style.left=e.clientX+"px"; inner.current.style.top=e.clientY+"px"; }
+      if (vline.current){ vline.current.style.left=e.clientX+"px"; vline.current.style.top=e.clientY+"px"; }
+      if (hline.current){ hline.current.style.left=e.clientX+"px"; hline.current.style.top=e.clientY+"px"; }
     };
     window.addEventListener("mousemove", mv);
     const tick = () => {
-      r.current.x += (m.current.x - r.current.x) * 0.1;
-      r.current.y += (m.current.y - r.current.y) * 0.1;
-      if (ring.current) {
-        ring.current.style.left = r.current.x + "px";
-        ring.current.style.top  = r.current.y + "px";
-      }
+      o.current.x += (m.current.x - o.current.x) * 0.08;
+      o.current.y += (m.current.y - o.current.y) * 0.08;
+      if (outer.current){ outer.current.style.left=o.current.x+"px"; outer.current.style.top=o.current.y+"px"; }
       raf.current = requestAnimationFrame(tick);
     };
     tick();
-    const on  = e => { if (ring.current && e.target.closest("a,button,.chip,.pcard,.process-card")) ring.current.classList.add("hov"); };
-    const off = () => { if (ring.current) ring.current.classList.remove("hov"); };
+    const on  = (e) => { if (outer.current && e.target.closest("a,button,.pc,.pub,.cta,.cta-ghost,.sk-row")) outer.current.classList.add("locked"); };
+    const off = () => { if (outer.current) outer.current.classList.remove("locked"); };
     document.addEventListener("mouseover", on);
-    document.addEventListener("mouseout",  off);
+    document.addEventListener("mouseout", off);
     return () => {
       window.removeEventListener("mousemove", mv);
       cancelAnimationFrame(raf.current);
       document.removeEventListener("mouseover", on);
-      document.removeEventListener("mouseout",  off);
+      document.removeEventListener("mouseout", off);
     };
   }, []);
+
   return (
     <>
-      <div id="cur-ring" ref={ring} />
-      <div id="cur-dot"  ref={dot}  />
+      <div id="c-outer" ref={outer} />
+      <div id="c-inner" ref={inner} />
+      <div id="c-vline" ref={vline} />
+      <div id="c-hline" ref={hline} />
     </>
   );
 };
 
-// ─── Loader ───────────────────────────────────────────────────────────────────
+// ════════════════════════════════════════════════════════════════
+// LOADER
+// ════════════════════════════════════════════════════════════════
 const Loader = ({ onDone }) => {
-  const [progress, setProgress]   = useState(0);
-  const [letters,  setLetters]    = useState([]);
-  const [leaving,  setLeaving]    = useState(false);
-  const name = "ABDIKARIM";
+  const [pct, setPct]   = useState(0);
+  const [out, setOut]   = useState(false);
 
   useEffect(() => {
-    // Tick progress
     let p = 0;
     const iv = setInterval(() => {
-      p += Math.random() * 4 + 1;
+      p += Math.random() * 3.8 + 0.4;
       if (p >= 100) { p = 100; clearInterval(iv); }
-      setProgress(Math.floor(p));
-      // Reveal letters
-      const idx = Math.floor((p / 100) * name.length);
-      setLetters(name.split("").slice(0, idx));
-    }, 40);
+      setPct(Math.floor(p));
+    }, 42);
     return () => clearInterval(iv);
   }, []);
 
   useEffect(() => {
-    if (progress === 100) {
-      setTimeout(() => {
-        setLeaving(true);
-        setTimeout(onDone, 1200);
-      }, 400);
+    if (pct === 100) {
+      setTimeout(() => { setOut(true); setTimeout(onDone, 850); }, 450);
     }
-  }, [progress]);
+  }, [pct]);
 
   return (
-    <div id="loader" className={leaving ? "done" : ""}>
-      {/* Name */}
-      <div style={{ position:"relative", marginBottom:48 }}>
-        <div className="bb" style={{
-          fontSize:"clamp(60px,12vw,140px)",
-          letterSpacing:".08em", lineHeight:1,
-          color:"transparent",
-          WebkitTextStroke:`1px rgba(240,235,224,.12)`,
-          userSelect:"none",
-        }}>
-          {name}
+    <div id="loader" className={out ? "out" : ""}>
+      <div className="radar">
+        <div className="r-h"/><div className="r-v"/>
+        <div className="r-sweep"/><div className="r-dot"/>
+      </div>
+      <div style={{ textAlign:"center", marginBottom:32 }}>
+        <div className="f-display" style={{ fontSize:"clamp(11px,1.4vw,13px)", letterSpacing:".35em", textTransform:"uppercase", color:C.cyan, marginBottom:6 }}>
+          ABDIKARIM.DEV
         </div>
-        <div className="bb" style={{
-          position:"absolute", inset:0,
-          fontSize:"clamp(60px,12vw,140px)",
-          letterSpacing:".08em", lineHeight:1,
-          color:WHITE, overflow:"hidden", whiteSpace:"nowrap",
-        }}>
-          {letters.join("")}
-          <span style={{
-            display:"inline-block", width:"2px", height:"0.85em",
-            background:MAG, verticalAlign:"middle", marginLeft:4,
-            animation:"pulse 0.6s ease-in-out infinite",
-          }} />
+        <div className="f-mono" style={{ fontSize:9, letterSpacing:".22em", textTransform:"uppercase", color:C.muted }}>
+          PORTFOLIO_2025 // LOADING
         </div>
       </div>
-
-      {/* Progress bar */}
-      <div style={{ width:"clamp(260px,40vw,520px)", position:"relative" }}>
-        <div style={{
-          height:1, background:"rgba(240,235,224,.1)", width:"100%", marginBottom:14,
-        }}>
-          <div style={{
-            height:"100%", background:MAG, width:`${progress}%`,
-            transition:"width .08s linear",
-            boxShadow:`0 0 12px ${MAG}`,
-          }} />
+      <div style={{ width:"clamp(200px,28vw,360px)" }}>
+        <div style={{ height:1, background:"rgba(0,240,255,0.1)", marginBottom:10, position:"relative" }}>
+          <div style={{ height:"100%", background:C.cyan, width:`${pct}%`, boxShadow:`0 0 12px ${C.cyan},0 0 28px ${C.cyan}44`, transition:"width .08s linear" }} />
         </div>
         <div style={{ display:"flex", justifyContent:"space-between" }}>
-          <span className="mono" style={{ fontSize:9, color:MUTED, letterSpacing:".2em", textTransform:"uppercase" }}>
-            COMPILE
-          </span>
-          <span className="mono" style={{ fontSize:9, color:MAG, letterSpacing:".1em" }}>
-            {progress}%
-          </span>
+          <span className="f-mono" style={{ fontSize:8, letterSpacing:".2em", color:C.muted, textTransform:"uppercase" }}>SCANNING</span>
+          <span className="f-mono" style={{ fontSize:8, color:C.cyan, letterSpacing:".1em" }}>{pct}%</span>
         </div>
-      </div>
-
-      {/* Bottom label */}
-      <div className="mono" style={{
-        position:"absolute", bottom:40,
-        fontSize:8, color:MUTED, letterSpacing:".2em", textTransform:"uppercase",
-      }}>
-        PORTFOLIO_v4.0 // INITIALIZING
       </div>
     </div>
   );
 };
 
-// ─── 3-D Scene ────────────────────────────────────────────────────────────────
-const C_MAG  = new THREE.Color(MAG);
-const C_LIME = new THREE.Color(LIME);
-const C_W    = new THREE.Color("#2a2a2a");
+// ════════════════════════════════════════════════════════════════
+// VIDEO SCRUBBER
+// ════════════════════════════════════════════════════════════════
+const VideoScrub = ({ scrollProg }) => {
+  const vidRef = useRef(null);
+  const raf    = useRef(null);
+  const DURATION = 20.1;
 
-const FloatingGeometry = () => {
-  const g   = useRef();
-  const oA  = useRef();
-  const oB  = useRef();
-  const ico = useRef();
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    if (g.current)  g.current.rotation.y  = t * 0.04;
-    if (oA.current) { oA.current.rotation.x = t*.06; oA.current.rotation.z = t*.03; }
-    if (oB.current) { oB.current.rotation.y = t*.08; oB.current.rotation.x = t*.04; }
-    if (ico.current){ ico.current.rotation.y = t*.1; ico.current.rotation.z = t*.05; }
-  });
+  useEffect(() => {
+    const vid = vidRef.current;
+    if (!vid) return;
+    vid.pause();
+    vid.currentTime = 0;
+    const tick = () => {
+      if (vid.readyState >= 2) {
+        const target = scrollProg.current * DURATION;
+        vid.currentTime += (target - vid.currentTime) * 0.09;
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf.current);
+  }, []);
 
   return (
-    <group ref={g}>
-      <Float speed={0.5} floatIntensity={0.3}>
-        <mesh ref={oA}>
-          <octahedronGeometry args={[1.6, 0]} />
-          <meshBasicMaterial color={C_W} wireframe transparent opacity={0.3} />
-        </mesh>
-      </Float>
-      <mesh ref={oB}>
-        <octahedronGeometry args={[0.9, 0]} />
-        <meshBasicMaterial color={C_MAG} wireframe transparent opacity={0.6} />
-      </mesh>
-      <Float speed={0.4} floatIntensity={0.5}>
-        <mesh ref={ico} position={[2.2, 1.8, -0.5]}>
-          <icosahedronGeometry args={[0.55, 0]} />
-          <meshBasicMaterial color={C_LIME} wireframe transparent opacity={0.5} />
+    <div id="vid-wrap">
+      <video ref={vidRef} src={bgVideo} muted playsInline preload="auto" />
+      <div id="vid-overlay" />
+      <div id="vid-scan" />
+    </div>
+  );
+};
+
+// ════════════════════════════════════════════════════════════════
+// THREE.JS
+// ════════════════════════════════════════════════════════════════
+const CC3 = new THREE.Color(C.cyan);
+
+const Particles3D = ({ count=110 }) => {
+  const pts = useRef();
+  const pos = useRef(Float32Array.from({ length:count*3 }, () => (Math.random()-.5)*24));
+  const spd = useRef(Array.from({ length:count }, () => (Math.random()-.5)*0.004));
+  useFrame(() => {
+    if (!pts.current) return;
+    const arr = pts.current.geometry.attributes.position.array;
+    for (let i=0;i<count;i++){
+      arr[i*3+1] += spd.current[i];
+      if (arr[i*3+1]>12) arr[i*3+1]=-12;
+      if (arr[i*3+1]<-12) arr[i*3+1]=12;
+    }
+    pts.current.geometry.attributes.position.needsUpdate = true;
+  });
+  return (
+    <points ref={pts}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" array={pos.current} count={count} itemSize={3} />
+      </bufferGeometry>
+      <pointsMaterial color={CC3} size={0.032} transparent opacity={0.55} sizeAttenuation />
+    </points>
+  );
+};
+
+const WireOrb3D = () => {
+  const m=useRef(); const r1=useRef(); const r2=useRef(); const r3=useRef();
+  useFrame(({clock}) => {
+    const t=clock.elapsedTime;
+    if(m.current){m.current.rotation.x=t*.11;m.current.rotation.y=t*.15;}
+    if(r1.current)r1.current.rotation.z=t*.07;
+    if(r2.current)r2.current.rotation.z=-t*.055;
+    if(r3.current){r3.current.rotation.x=t*.04;r3.current.rotation.z=t*.035;}
+  });
+  return (
+    <group position={[3.2,0.5,-2]}>
+      <Float speed={1} floatIntensity={0.5} rotationIntensity={0.2}>
+        <mesh ref={m}>
+          <icosahedronGeometry args={[1.05,1]}/>
+          <meshBasicMaterial color={CC3} wireframe transparent opacity={0.16}/>
         </mesh>
       </Float>
       {[
-        { p:[-2.2,1.8,-1], s:0.42, c:C_MAG  },
-        { p:[2.8,-1.8,0.3], s:0.36, c:C_W   },
-        { p:[-1.6,-2.4,.2], s:0.28, c:C_LIME},
-        { p:[3.2, 0.6,-.4], s:0.22, c:C_MAG },
-      ].map(({ p,s,c }, i) => (
-        <Float key={i} speed={0.3+i*.08} floatIntensity={0.4}>
-          <mesh position={p}>
-            <tetrahedronGeometry args={[s, 0]} />
-            <meshBasicMaterial color={c} wireframe transparent opacity={0.5} />
-          </mesh>
-        </Float>
+        {ref:r1,r:2.0,t:0.006,rot:[Math.PI/2,0,0],op:0.28},
+        {ref:r2,r:2.7,t:0.004,rot:[Math.PI/3,Math.PI/6,0],op:0.16},
+        {ref:r3,r:3.3,t:0.003,rot:[Math.PI/5,Math.PI/4,0],op:0.09},
+      ].map((o,i)=>(
+        <mesh key={i} ref={o.ref} rotation={o.rot}>
+          <torusGeometry args={[o.r,o.t,8,120]}/>
+          <meshBasicMaterial color={CC3} transparent opacity={o.op}/>
+        </mesh>
       ))}
-      <mesh rotation={[Math.PI/3,0,Math.PI/6]}>
-        <torusGeometry args={[3.2, 0.014, 4, 100]} />
-        <meshBasicMaterial color={C_MAG} transparent opacity={0.12} />
-      </mesh>
-      <mesh rotation={[Math.PI/5,Math.PI/4,0]}>
-        <torusGeometry args={[4.2, 0.009, 4, 120]} />
-        <meshBasicMaterial color={C_LIME} transparent opacity={0.08} />
-      </mesh>
+      <mesh><sphereGeometry args={[0.16,12,12]}/><meshBasicMaterial color={CC3} transparent opacity={0.9}/></mesh>
     </group>
   );
 };
 
-const CamRig = ({ scrollY }) => {
+const CamDrift3D = ({ prog }) => {
   const { camera } = useThree();
   useFrame(() => {
-    const maxS = Math.max(document.body.scrollHeight - window.innerHeight, 1);
-    const s    = scrollY.current / maxS;
-    const tx   = Math.sin(s * Math.PI * 1.4) * 1.8;
-    const ty   = -s * 3.2;
-    const tz   = 6 + Math.sin(s * Math.PI) * 1.2;
-    camera.position.x += (tx - camera.position.x) * 0.025;
-    camera.position.y += (ty - camera.position.y) * 0.025;
-    camera.position.z += (tz - camera.position.z) * 0.025;
-    camera.lookAt(0, ty * 0.3, 0);
+    const p = prog.current;
+    camera.position.x += (Math.sin(p*Math.PI*1.2)*1.4 - camera.position.x)*0.028;
+    camera.position.y += (-p*1.4+0.3 - camera.position.y)*0.028;
+    camera.position.z += (5.5+Math.sin(p*Math.PI)*0.9 - camera.position.z)*0.028;
+    camera.lookAt(Math.sin(p*Math.PI*0.7)*0.4,-p*0.15,0);
   });
   return null;
 };
 
-const Scene = ({ scrollY }) => (
-  <div style={{ position:"fixed", inset:0, zIndex:0, pointerEvents:"none" }}>
+const ThreeScene = ({ prog }) => (
+  <div id="three-wrap">
     <Canvas dpr={[1,1.5]} gl={{ antialias:true, alpha:true }}>
-      <PerspectiveCamera makeDefault fov={55} position={[0,0,6]} />
-      <ambientLight intensity={0.6} />
+      <PerspectiveCamera makeDefault fov={58} position={[0,0,5.5]}/>
+      <ambientLight intensity={0.1}/>
+      <pointLight position={[3,3,3]} color={CC3} intensity={1.3}/>
       <Suspense fallback={null}>
-        <FloatingGeometry />
-        <CamRig scrollY={scrollY} />
+        <Stars radius={70} depth={50} count={1600} factor={2.5} fade speed={0.3}/>
+        <Particles3D count={100}/>
+        <WireOrb3D/>
+        <CamDrift3D prog={prog}/>
       </Suspense>
     </Canvas>
   </div>
 );
 
-// ─── FadeUp ───────────────────────────────────────────────────────────────────
-const FadeUp = ({ children, delay=0, x=0, y=40 }) => {
-  const ref    = useRef(null);
-  const inView = useInView(ref, { once:true, margin:"-80px" });
+// ════════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════════
+const FadeUp = ({ children, delay=0, x=0 }) => {
+  const ref = useRef(null);
+  const inV = useInView(ref, { once:true, margin:"-80px" });
   return (
     <motion.div ref={ref}
-      initial={{ opacity:0, x, y }}
-      animate={inView ? { opacity:1, x:0, y:0 } : {}}
-      transition={{ duration:.8, delay, ease:[.22,1,.36,1] }}>
+      initial={{ opacity:0, y:44, x }}
+      animate={inV?{opacity:1,y:0,x:0}:{}}
+      transition={{ duration:.9, delay, ease:[.22,1,.36,1] }}>
       {children}
     </motion.div>
   );
 };
 
-// ─── Ticker ───────────────────────────────────────────────────────────────────
-const Ticker = ({ items, lime=false }) => (
-  <div className={`ticker-bar${lime?" lime":""}`}>
-    <div className="ticker-inner">
-      {[...items,...items,...items,...items].map((item,i) => (
-        <span key={i} className="ticker-item">
-          {item} <span style={{ opacity:.4, margin:"0 8px" }}>✦</span>
-        </span>
+const Div = ({ items }) => (
+  <div className="div-line">
+    <div className="div-inner">
+      {[...items,...items,...items,...items].map((t,i)=>(
+        <span key={i} className="div-item">{t}</span>
       ))}
     </div>
   </div>
 );
 
-// ─── Nav ──────────────────────────────────────────────────────────────────────
-const Nav = ({ active }) => {
-  const labels = ["home","about","skills","process","projects","contact"];
-  const go = id => document.getElementById(id)?.scrollIntoView({ behavior:"smooth" });
-  return (
-    <div id="nav">
-      <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-        <img src={abdikarim} alt="Abdikarim"
-          style={{ width:30, height:30, objectFit:"cover", border:`1px solid ${BORDER}` }} />
-        <span className="bb" style={{ fontSize:20, letterSpacing:".12em", color:WHITE }}>ABDIKARIM</span>
+// ════════════════════════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════════════════════════
+const Nav = ({ active, scrolled, goTo }) => (
+  <div id="nav" className={scrolled?"scrolled":""}>
+    <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+      <div style={{ width:28,height:28,border:`1px solid ${C.cyan}`,borderRadius:"50%",overflow:"hidden",flexShrink:0,boxShadow:`0 0 12px ${C.cyan}44` }}>
+        <img src={meImg} alt="" style={{ width:"100%",height:"100%",objectFit:"cover" }}/>
       </div>
-
-      <nav style={{ display:"flex", gap:32, alignItems:"center" }}>
-        {labels.map((l,i) => (
-          <button key={l} onClick={() => go(l)} style={{
-            background:"none", border:"none", cursor:"none",
-            fontFamily:"'Space Mono',monospace", fontSize:9,
-            letterSpacing:".2em", textTransform:"uppercase",
-            color: active===i ? MAG : MUTED,
-            transition:"color .2s", position:"relative", paddingBottom:6,
-          }}>
-            {l}
-            {active===i && (
-              <motion.span layoutId="nav-ul" style={{
-                position:"absolute", bottom:0, left:0, right:0,
-                height:1, background:MAG, display:"block",
-                boxShadow:`0 0 8px ${MAG}`,
-              }} />
-            )}
-          </button>
-        ))}
-      </nav>
-
-      <div className="otw-badge">
-        <div className="pulse" style={{ width:6, height:6, background:LIME, borderRadius:"50%" }} />
-        <span>Open to Work</span>
-      </div>
+      <span className="f-mono" style={{ fontSize:10,letterSpacing:".24em",textTransform:"uppercase",color:C.cyan }}>Abdikarim</span>
     </div>
-  );
-};
 
-// ─── Hero ─────────────────────────────────────────────────────────────────────
-const Hero = () => (
-  <section id="home" className="section section-dark" style={{ paddingTop:120 }}>
-    <div className="ghost-num">00</div>
-
-    <div style={{ maxWidth:1000, position:"relative", zIndex:1 }}>
-      <FadeUp delay={0}>
-        <div className="sec-label" style={{ marginBottom:32 }}>
-          INIT_00 // Frontend Developer
-        </div>
-      </FadeUp>
-
-      {/* Giant name */}
-      <div style={{ lineHeight:.82, marginBottom:8 }}>
-        <FadeUp delay={.06}>
-          <div className="bb glitch" data-text="ABDI"
-            style={{
-              fontSize:"clamp(100px,16vw,200px)",
-              color:"transparent",
-              WebkitTextStroke:`1.5px ${WHITE}`,
-              display:"block",
-            }}>
-            ABDI
-          </div>
-        </FadeUp>
-        <FadeUp delay={.12}>
-          <div className="bb" style={{
-            fontSize:"clamp(100px,16vw,200px)",
-            color:MAG,
-            display:"block",
-            textShadow:`0 0 80px rgba(255,0,110,.25)`,
-          }}>
-            KARIM
-          </div>
-        </FadeUp>
-      </div>
-
-      {/* Tagline row */}
-      <FadeUp delay={.22}>
-        <div style={{
-          display:"flex", alignItems:"center", gap:20,
-          margin:"36px 0 24px",
+    <div style={{ display:"flex",gap:36,alignItems:"center" }}>
+      {SECTIONS.map((s,i)=>(
+        <button key={s} onClick={()=>goTo(s)} style={{
+          background:"none",border:"none",cursor:"none",
+          fontFamily:"'IBM Plex Mono',monospace",fontSize:9,
+          letterSpacing:".2em",textTransform:"uppercase",
+          color:active===i?C.cyan:C.muted,
+          transition:"color .25s",position:"relative",paddingBottom:5,
         }}>
-          <div style={{ width:1, height:60, background:`linear-gradient(to bottom, ${MAG}, transparent)` }} />
-          <div>
-            <div className="mono" style={{ fontSize:11, color:MUTED, letterSpacing:".2em", textTransform:"uppercase", marginBottom:8 }}>
-              Building Digital Products That Matter
-            </div>
-            <p style={{ fontSize:16, fontWeight:300, color:MUTED, maxWidth:440, lineHeight:1.9 }}>
-              Turning ideas into fast, responsive web apps with{" "}
-              <span style={{ color:WHITE, fontWeight:500 }}>React, Vue & TypeScript</span>
-            </p>
-          </div>
-        </div>
-      </FadeUp>
-
-      {/* CTA */}
-      <FadeUp delay={.32}>
-        <div style={{ display:"flex", gap:14, flexWrap:"wrap", marginTop:48 }}>
-          <button className="btn-mag"
-            onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior:"smooth" })}>
-            VIEW WORK <ArrowRight size={16} weight="bold" />
-          </button>
-          <button className="btn-outline"
-            onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior:"smooth" })}>
-            GET IN TOUCH
-          </button>
-        </div>
-      </FadeUp>
-
-      {/* Stats strip */}
-      <FadeUp delay={.44}>
-        <div style={{
-          display:"flex", gap:0, marginTop:64,
-          border:`1px solid ${BORDER}`, width:"fit-content",
-        }}>
-          {[
-            { n:"10+", l:"Projects" },
-            { n:"1+",  l:"Years Exp" },
-            { n:"14+", l:"Technologies" },
-          ].map((s,i) => (
-            <div key={s.l} style={{
-              padding:"18px 32px",
-              borderRight: i<2 ? `1px solid ${BORDER}` : "none",
-              textAlign:"center",
-            }}>
-              <div className="bb" style={{
-                fontSize:36, lineHeight:1, color:i===1?LIME:MAG,
-                textShadow:i===1?`0 0 20px ${LIME}44`:`0 0 20px ${MAG}44`,
-              }}>{s.n}</div>
-              <div className="mono" style={{ fontSize:8, color:MUTED, marginTop:4, letterSpacing:".14em", textTransform:"uppercase" }}>{s.l}</div>
-            </div>
-          ))}
-        </div>
-      </FadeUp>
+          {s}
+          {active===i&&(
+            <motion.span layoutId="nl" style={{
+              position:"absolute",bottom:0,left:0,right:0,
+              height:1,background:C.cyan,display:"block",
+              boxShadow:`0 0 8px ${C.cyan}`,
+            }}/>
+          )}
+        </button>
+      ))}
     </div>
 
-    {/* Scroll hint */}
-    <div className="scroll-hint" style={{
-      position:"absolute", bottom:36, left:"50%",
-      display:"flex", flexDirection:"column", alignItems:"center", gap:10,
-    }}>
-      <span className="mono" style={{ fontSize:8, letterSpacing:".22em", textTransform:"uppercase", color:MUTED }}>
-        Scroll
-      </span>
-      <div style={{ width:1, height:48, background:`linear-gradient(to bottom, ${MUTED}, transparent)` }} />
+    <div style={{ display:"flex",alignItems:"center",gap:8 }}>
+      <div style={{ position:"relative",width:6,height:6 }}>
+        <div className="ping2" style={{ position:"absolute",inset:0,borderRadius:"50%",background:C.cyan,opacity:.35 }}/>
+        <div style={{ width:6,height:6,borderRadius:"50%",background:C.cyan,boxShadow:`0 0 8px ${C.cyan}` }}/>
+      </div>
+      <span className="f-mono" style={{ fontSize:9,letterSpacing:".16em",textTransform:"uppercase",color:C.muted }}>Available</span>
     </div>
-  </section>
+  </div>
 );
 
-// ─── Ticker divider 1 ─────────────────────────────────────────────────────────
-const Divider1 = () => (
-  <Ticker items={["React","Vue 3","TypeScript","JavaScript","React Native","Firebase","Tailwind CSS","Figma","Laravel","Git"]} />
-);
-
-// ─── About ────────────────────────────────────────────────────────────────────
-const About = () => (
-  <section id="about" className="section section-light">
-    <div className="ghost-num" style={{ WebkitTextStroke:`1px rgba(8,8,8,0.06)` }}>01</div>
-
-    <div style={{ maxWidth:1100, position:"relative", zIndex:1 }}>
+// ════════════════════════════════════════════════════════════════
+// HERO
+// ════════════════════════════════════════════════════════════════
+const Hero = ({ goTo }) => (
+  <section id="home" className="sec">
+    <div className="ghost">00</div>
+    <div style={{ position:"relative",zIndex:1,maxWidth:960 }}>
       <FadeUp delay={0}>
-        <div className="sec-label" style={{ marginBottom:20 }}>BUILD_01 // About Me</div>
+        <div className="eyebrow">Frontend Developer — React · Vue · TypeScript</div>
       </FadeUp>
 
-      {/* Big heading */}
-      <FadeUp delay={.08}>
-        <h2 className="bb" style={{
-          fontSize:"clamp(54px,8vw,100px)", lineHeight:.88,
-          color:BASE, marginBottom:48,
-        }}>
-          I BUILD<br />
-          <span style={{
-            color:"transparent",
-            WebkitTextStroke:`1.5px ${BASE}`,
-          }}>THINGS</span><br />
-          THAT{" "}
-          <span style={{ color:MAG }}>WORK.</span>
-        </h2>
-      </FadeUp>
-
-      {/* Stats as isolated callouts */}
-      <div style={{ borderTop:`1px solid rgba(8,8,8,0.12)` }}>
-        {[
-          { n:"10+",  l:"Projects Shipped",     sub:"Production-grade apps for real clients" },
-          { n:"1+",   l:"Year of Experience",    sub:"React, Vue, TypeScript, Firebase" },
-          { n:"14+",  l:"Technologies Mastered", sub:"From frontend frameworks to mobile" },
-        ].map((stat,i) => (
-          <motion.div key={i}
-            className="stat-row"
-            style={{ borderColor:"rgba(8,8,8,0.12)" }}
-            initial={{ opacity:0, x:-40 }}
-            whileInView={{ opacity:1, x:0 }}
-            viewport={{ once:true }}
-            transition={{ delay:i*.12, duration:.7, ease:[.22,1,.36,1] }}
-          >
-            <div className="stat-num" style={{
-              WebkitTextStroke:`1.5px ${MAG}`,
-              color:"transparent",
-            }}>{stat.n}</div>
-            <div>
-              <div className="bb" style={{ fontSize:28, color:BASE, letterSpacing:".06em" }}>{stat.l}</div>
-              <div className="mono" style={{ fontSize:10, color:"rgba(8,8,8,.45)", marginTop:6, letterSpacing:".1em" }}>{stat.sub}</div>
-            </div>
+      {/* Split name — clips out of overflow */}
+      {["ABDI","KARIM"].map((word,wi)=>(
+        <div key={wi} style={{ overflow:"hidden", lineHeight:.84, marginBottom: wi===0?2:36 }}>
+          <motion.div
+            initial={{ y:"112%" }} animate={{ y:0 }}
+            transition={{ duration:1.1, delay:0.06+wi*0.1, ease:[.22,1,.36,1] }}>
+            <div className="f-display" style={{
+              fontSize:"clamp(90px,16vw,220px)",
+              fontWeight:900,
+              color: wi===0 ? "transparent" : C.cyan,
+              WebkitTextStroke: wi===0 ? `1.5px ${C.white}` : "none",
+              textShadow: wi===1 ? `0 0 80px ${C.cyan}28` : "none",
+              letterSpacing:"-.02em",
+            }}>{word}</div>
           </motion.div>
-        ))}
-      </div>
-
-      {/* Bio */}
-      <FadeUp delay={.3}>
-        <div style={{
-          display:"grid", gridTemplateColumns:"1fr 1fr", gap:"6vw",
-          marginTop:48, alignItems:"start",
-        }}>
-          <p style={{ fontSize:15, fontWeight:300, color:"rgba(8,8,8,.6)", lineHeight:1.95 }}>
-            Frontend Developer with 1+ year building{" "}
-            <strong style={{ color:BASE, fontWeight:500 }}>dashboards, landing pages, and mobile UIs</strong>{" "}
-            that solve real problems. I care about spacing, performance, and the small interactions
-            that make a product feel polished.
-          </p>
-          <p style={{ fontSize:15, fontWeight:300, color:"rgba(8,8,8,.6)", lineHeight:1.95 }}>
-            Stack:{" "}
-            <strong style={{ color:BASE, fontWeight:500 }}>React, Vue, TypeScript, Firebase, React Native.</strong>
-            {" "}I build fast, ship clean code, and never stop learning what's next.
-          </p>
         </div>
-      </FadeUp>
-    </div>
-  </section>
-);
+      ))}
 
-// ─── Ticker divider 2 ─────────────────────────────────────────────────────────
-const Divider2 = () => (
-  <Ticker lime items={["Frontend","Backend","Mobile","Design","Tools","Craft","Build","Ship","Deploy","Frontend"]} />
-);
-
-// ─── Skills ───────────────────────────────────────────────────────────────────
-const SkillLayer = ({ title, skills, accent, delay }) => (
-  <FadeUp delay={delay}>
-    <div style={{ marginBottom:40 }}>
-      <div className="mono" style={{
-        fontSize:9, letterSpacing:".22em", textTransform:"uppercase",
-        color: accent, marginBottom:16,
-        display:"flex", alignItems:"center", gap:10,
-      }}>
-        <span style={{ display:"inline-block", width:20, height:1, background:accent }} />
-        {title}
-      </div>
-      <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
-        {skills.map((s,i) => (
-          <motion.div key={i} className={`chip${accent===LIME?" lime":""}`}
-            initial={{ opacity:0, y:16 }}
-            whileInView={{ opacity:1, y:0 }}
-            viewport={{ once:true }}
-            transition={{ delay:i*.05+delay, duration:.5 }}>
-            <span>{s}</span>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  </FadeUp>
-);
-
-const Skills = () => (
-  <section id="skills" className="section section-panel">
-    <div className="ghost-num">02</div>
-
-    <div style={{ maxWidth:900, position:"relative", zIndex:1 }}>
-      <FadeUp delay={0}>
-        <div className="sec-label" style={{ marginBottom:20 }}>DEPLOY_02 // Tech Stack</div>
-      </FadeUp>
-      <FadeUp delay={.08}>
-        <h2 className="bb" style={{
-          fontSize:"clamp(56px,9vw,120px)", lineHeight:.88, marginBottom:48,
-          color:WHITE,
-        }}>
-          MY <span style={{ color:MAG }}>STACK</span>
-          <span style={{ color:"transparent", WebkitTextStroke:`1.5px ${WHITE}` }}>.</span>
-        </h2>
-      </FadeUp>
-
-      {/* Architecture layers */}
-      <div style={{
-        border:`1px solid ${BORDER}`, padding:"36px 40px", marginBottom:48,
-        background:`rgba(255,255,255,.015)`,
-      }}>
-        <div className="mono" style={{
-          fontSize:9, color:MUTED, letterSpacing:".18em", textTransform:"uppercase", marginBottom:28,
-        }}>
-          // STACK ARCHITECTURE
-        </div>
-        <SkillLayer title="Frontend Layer"  skills={SKILLS_FRONT} accent={MAG}    delay={.1} />
-        <SkillLayer title="Styling & Design" skills={SKILLS_STYLE} accent={LIME}   delay={.2} />
-        <SkillLayer title="Backend & APIs"   skills={SKILLS_BACK}  accent={WHITE}  delay={.3} />
-        <SkillLayer title="Tools & Workflow" skills={SKILLS_TOOLS} accent={MUTED}  delay={.4} />
-      </div>
-
-      <FadeUp delay={.5}>
-        <div style={{ display:"flex", alignItems:"center", gap:20 }}>
-          <div style={{ width:3, height:72, background:MAG, boxShadow:`0 0 16px ${MAG}` }} />
-          <p style={{ fontSize:14, fontWeight:300, color:MUTED, lineHeight:1.9, maxWidth:480 }}>
-            Tools I work with daily to build fast, scalable, production-ready interfaces that actually ship.
-          </p>
-        </div>
-      </FadeUp>
-    </div>
-  </section>
-);
-
-// ─── Ticker divider 3 ─────────────────────────────────────────────────────────
-const Divider3 = () => (
-  <Ticker items={["Think","Build","Ship","Think","Build","Ship","Think","Build","Ship","Think"]} />
-);
-
-// ─── Process ──────────────────────────────────────────────────────────────────
-const Process = () => (
-  <section id="process" className="section section-dark">
-    <div className="ghost-num">03</div>
-
-    <div style={{ maxWidth:1100, position:"relative", zIndex:1 }}>
-      <FadeUp delay={0}>
-        <div className="sec-label" style={{ marginBottom:20 }}>PROCESS_03 // How I Work</div>
-      </FadeUp>
-      <FadeUp delay={.08}>
-        <h2 className="bb" style={{
-          fontSize:"clamp(56px,9vw,120px)", lineHeight:.88, marginBottom:64, color:WHITE,
-        }}>
-          HOW I{" "}
-          <span style={{ color:LIME, textShadow:`0 0 60px ${LIME}44` }}>OPERATE</span>
-          <span style={{ color:"transparent", WebkitTextStroke:`1.5px ${WHITE}` }}>.</span>
-        </h2>
-      </FadeUp>
-
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:2 }}>
-        {PROCESS_STEPS.map((step,i) => (
-          <motion.div key={i} className="process-card"
-            initial={{ opacity:0, y:48 }}
-            whileInView={{ opacity:1, y:0 }}
-            viewport={{ once:true }}
-            transition={{ delay:i*.15, duration:.7, ease:[.22,1,.36,1] }}
-          >
-            <div className="mono" style={{ fontSize:9, color:MAG, letterSpacing:".2em", marginBottom:20 }}>
-              {step.num} — {step.label}
-            </div>
-            <div className="bb" style={{ fontSize:48, lineHeight:1, color:WHITE, marginBottom:16 }}>
-              {step.title}
-            </div>
-            <div style={{ width:32, height:1, background:MAG, marginBottom:20 }} />
-            <p style={{ fontSize:14, fontWeight:300, color:MUTED, lineHeight:1.85, marginBottom:28 }}>
-              {step.desc}
-            </p>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-              {step.tags.map(t => (
-                <span key={t} className="mono" style={{
-                  fontSize:8, border:`1px solid ${BORDER}`, padding:"4px 10px",
-                  color:MUTED, letterSpacing:".08em",
-                }}>{t}</span>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
-// ─── Ticker divider 4 ─────────────────────────────────────────────────────────
-const Divider4 = () => (
-  <Ticker lime items={["Client Dashboard","DailyTrack","FreshBowl","NovaPOS","TaskFlow","Moshify","Whitepace","Client Dashboard"]} />
-);
-
-// ─── Projects ─────────────────────────────────────────────────────────────────
-const Projects = () => (
-  <section id="projects" className="section section-panel" style={{ paddingTop:110 }}>
-    <div className="ghost-num">04</div>
-
-    <div style={{ position:"relative", zIndex:1, width:"100%" }}>
-      <FadeUp delay={0}>
-        <div className="sec-label" style={{ marginBottom:20 }}>SHIP_04 // Work</div>
-      </FadeUp>
-      <FadeUp delay={.08}>
-        <h2 className="bb" style={{
-          fontSize:"clamp(56px,9vw,120px)", lineHeight:.88, marginBottom:56, color:WHITE,
-        }}>
-          FEATURED{" "}
-          <span style={{ color:MAG, textShadow:`0 0 60px ${MAG}44` }}>PROJECTS</span>
-          <span style={{ color:"transparent", WebkitTextStroke:`1.5px ${WHITE}` }}>.</span>
-        </h2>
-      </FadeUp>
-
-      <PhotoProvider>
-        {FEATURED.map((p,idx) => (
-          <motion.div key={p.id}
-            className="feat-project"
-            style={{
-              gridTemplateColumns: idx%2===0 ? "55% 45%" : "45% 55%",
-            }}
-            initial={{ opacity:0, y:48 }}
-            whileInView={{ opacity:1, y:0 }}
-            viewport={{ once:true }}
-            transition={{ delay:.1, duration:.75, ease:[.22,1,.36,1] }}
-          >
-            {/* Screenshots */}
-            <div style={{
-              order: idx%2===0 ? 0 : 1,
-              display:"grid",
-              gridTemplateColumns: p.shots.length >= 2 ? "1fr 1fr" : "1fr",
-              borderRight: idx%2===0 ? `1px solid ${BORDER}` : "none",
-              borderLeft:  idx%2===1 ? `1px solid ${BORDER}` : "none",
-            }}>
-              {p.shots.slice(0,4).map((img,j) => (
-                <PhotoView key={j} src={img}>
-                  <div style={{
-                    overflow:"hidden", cursor:"zoom-in",
-                    borderRight:  j%2===0 && p.shots.length>1 ? `1px solid ${BORDER}` : "none",
-                    borderBottom: j<2 && p.shots.length>2     ? `1px solid ${BORDER}` : "none",
-                  }}>
-                    <img src={img} alt="" style={{
-                      width:"100%", height:220, objectFit:"cover", display:"block",
-                      filter:"grayscale(30%) brightness(.85)",
-                      transition:"transform .6s, filter .4s",
-                    }}
-                      onMouseEnter={e => { e.currentTarget.style.transform="scale(1.07)"; e.currentTarget.style.filter="grayscale(0%) brightness(1)"; }}
-                      onMouseLeave={e => { e.currentTarget.style.transform="scale(1)";    e.currentTarget.style.filter="grayscale(30%) brightness(.85)"; }}
-                    />
-                  </div>
-                </PhotoView>
-              ))}
-            </div>
-
-            {/* Text */}
-            <div style={{
-              padding:"44px 40px",
-              display:"flex", flexDirection:"column", gap:14,
-              order: idx%2===0 ? 1 : 0,
-            }}>
-              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-                <div className="mono" style={{ fontSize:9, color:MUTED, letterSpacing:".14em" }}>{p.num}</div>
-                <div style={{
-                  background:p.accent===MAG?MAG:p.accent===LIME?LIME:"#222",
-                  color: p.accent===LIME ? BASE : WHITE,
-                  padding:"3px 12px",
-                  fontFamily:"'Space Mono',monospace", fontSize:8, letterSpacing:".1em",
-                }}>PRIVATE</div>
-              </div>
-              <h3 className="bb" style={{ fontSize:56, lineHeight:.88, color:WHITE }}>{p.title}</h3>
-              <p className="mono" style={{ fontSize:9, color:p.accent, letterSpacing:".08em" }}>{p.sub}</p>
-              <div style={{ width:40, height:1, background:p.accent, boxShadow:`0 0 10px ${p.accent}88` }} />
-              <p style={{ fontSize:14, color:MUTED, lineHeight:1.85, fontWeight:300, flex:1 }}>{p.desc}</p>
-              <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-                {p.tags.map(t => (
-                  <span key={t} className="mono" style={{
-                    fontSize:8, border:`1px solid ${BORDER}`,
-                    padding:"4px 10px", color:MUTED, letterSpacing:".08em",
-                  }}>{t}</span>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        ))}
-      </PhotoProvider>
-
-      {/* Public grid */}
-      <FadeUp delay={0} y={0}>
-        <div style={{
-          display:"flex", alignItems:"center", gap:20, margin:"72px 0 28px",
-        }}>
-          <h3 className="bb" style={{ fontSize:28, color:MUTED, letterSpacing:".1em", whiteSpace:"nowrap" }}>
-            PUBLIC WORK
-          </h3>
-          <div style={{ flex:1, height:1, background:BORDER }} />
-        </div>
-      </FadeUp>
-
-      <div style={{
-        display:"grid",
-        gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))",
-        gap:2,
-      }}>
-        {PUBLIC_PROJECTS.map((p,i) => (
-          <motion.div key={p.id} className="pcard"
-            initial={{ opacity:0, y:32 }}
-            whileInView={{ opacity:1, y:0 }}
-            viewport={{ once:true }}
-            transition={{ delay:i*.1, duration:.6, ease:[.22,1,.36,1] }}
-            style={{ padding:24, display:"flex", flexDirection:"column", gap:12 }}
-          >
-            <div style={{ overflow:"hidden" }}>
-              <img src={p.img} alt={p.title} style={{
-                width:"100%", height:150, objectFit:"cover", display:"block",
-                filter:"grayscale(40%) brightness(.7)",
-                transition:"transform .5s, filter .4s",
-              }}
-                onMouseEnter={e => { e.currentTarget.style.transform="scale(1.07)"; e.currentTarget.style.filter="grayscale(0%) brightness(1)"; }}
-                onMouseLeave={e => { e.currentTarget.style.transform="scale(1)";    e.currentTarget.style.filter="grayscale(40%) brightness(.7)"; }}
-              />
-            </div>
-            <div className="mono" style={{ fontSize:9, color:MAG, letterSpacing:".12em" }}>{p.num}</div>
-            <h4 className="bb" style={{ fontSize:36, color:WHITE, lineHeight:1 }}>{p.title}</h4>
-            <p className="mono" style={{ fontSize:8, color:MUTED, letterSpacing:".08em" }}>{p.sub}</p>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:4, marginTop:"auto" }}>
-              {p.tags.map(t => (
-                <span key={t} className="mono" style={{
-                  fontSize:7, border:`1px solid ${BORDER}`, padding:"3px 8px", color:MUTED,
-                }}>{t}</span>
-              ))}
-            </div>
-            <a href={p.link} target="_blank" rel="noopener noreferrer"
-              style={{
-                display:"inline-flex", alignItems:"center", gap:8,
-                fontFamily:"'Space Mono',monospace", fontSize:9,
-                color:WHITE, textDecoration:"none", letterSpacing:".12em",
-                textTransform:"uppercase", borderTop:`1px solid ${BORDER}`,
-                paddingTop:12, transition:"gap .2s, color .2s",
-              }}
-              onMouseEnter={e => { e.currentTarget.style.gap="14px"; e.currentTarget.style.color=MAG; }}
-              onMouseLeave={e => { e.currentTarget.style.gap="8px";  e.currentTarget.style.color=WHITE; }}
-            >
-              Live Preview <ArrowUpRight size={12} />
-            </a>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
-// ─── Ticker divider 5 ─────────────────────────────────────────────────────────
-const Divider5 = () => (
-  <Ticker items={["Let's Talk","Get In Touch","Open to Work","Hire Me","Let's Build","Collaborate","Let's Talk"]} />
-);
-
-// ─── Contact ──────────────────────────────────────────────────────────────────
-const Contact = ({ formRef, sendEmail }) => (
-  <section id="contact" className="section section-dark">
-    <div className="ghost-num">05</div>
-
-    <div style={{ maxWidth:1100, position:"relative", zIndex:1 }}>
-      <FadeUp delay={0}>
-        <div className="sec-label" style={{ marginBottom:20 }}>CONNECT_05 // Contact</div>
-      </FadeUp>
-      <FadeUp delay={.08}>
-        <h2 className="bb" style={{
-          fontSize:"clamp(60px,10vw,130px)", lineHeight:.85, marginBottom:64, color:WHITE,
-        }}>
-          LET'S{" "}
-          <span style={{ color:MAG, textShadow:`0 0 80px ${MAG}44` }}>WORK</span>
-          <br />
-          <span style={{ color:"transparent", WebkitTextStroke:`1.5px ${WHITE}` }}>TOGETHER</span>
-          <span style={{ color:MAG }}>.</span>
-        </h2>
-      </FadeUp>
-
-      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"8vw", maxWidth:1000 }}>
-        {/* Info */}
+      <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.42}}
+        style={{ display:"flex",alignItems:"flex-start",gap:28,marginBottom:52 }}>
+        <div style={{ width:1,height:72,flexShrink:0,marginTop:2,background:`linear-gradient(to bottom,${C.cyan},transparent)`,boxShadow:`0 0 10px ${C.cyan}44` }}/>
         <div>
-          <FadeUp delay={.16}>
-            <p style={{ fontSize:15, fontWeight:300, color:MUTED, lineHeight:1.95, marginBottom:48 }}>
-              Have a project in mind? I'm always open to interesting projects and collaborations.
-              Let's build something great together.
-            </p>
-          </FadeUp>
+          <p className="f-mono" style={{ fontSize:"clamp(10px,1.1vw,12px)",letterSpacing:".2em",textTransform:"uppercase",color:C.muted,marginBottom:12 }}>
+            Turning ideas into fast · responsive web apps
+          </p>
+          <p style={{ fontSize:15,fontWeight:300,color:C.muted,maxWidth:400,lineHeight:1.9 }}>
+            I build digital products that people actually use — clean code, sharp UI, real results.
+          </p>
+        </div>
+      </motion.div>
 
-          <FadeUp delay={.22}>
-            {[
-              { icon:<EnvelopeSimple size={16}/>, label:"Email", val:"abdikarim.dev01@gmail.com", href:"mailto:abdikarim.dev01@gmail.com" },
-              { icon:<GlobeHemisphereEast size={16}/>, label:"Status", val:"Open to interesting projects" },
-            ].map((item,i) => (
-              <div key={i} style={{
-                display:"flex", alignItems:"center", gap:20,
-                padding:"18px 0", borderBottom:`1px solid ${BORDER}`,
-              }}>
-                <div style={{
-                  width:40, height:40, border:`1px solid ${BORDER}`,
-                  display:"flex", alignItems:"center", justifyContent:"center",
-                  color:MAG, flexShrink:0,
-                }}>{item.icon}</div>
-                <div>
-                  <div className="mono" style={{ fontSize:8, color:MUTED, textTransform:"uppercase", letterSpacing:".16em", marginBottom:4 }}>
-                    {item.label}
-                  </div>
-                  {item.href
-                    ? <a href={item.href} style={{
-                        fontSize:12, color:WHITE, textDecoration:"none",
-                        fontFamily:"'Space Mono',monospace", transition:"color .2s",
-                      }}
-                        onMouseEnter={e => e.currentTarget.style.color=MAG}
-                        onMouseLeave={e => e.currentTarget.style.color=WHITE}
-                      >{item.val}</a>
-                    : <span style={{ fontSize:12, color:WHITE, fontFamily:"'Space Mono',monospace" }}>{item.val}</span>
-                  }
-                </div>
+      <motion.div initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:.8,delay:.55}}
+        style={{ display:"flex",gap:14,flexWrap:"wrap",marginBottom:72 }}>
+        <button className="cta" onClick={()=>goTo("projects")}>
+          <span>View Work</span><ArrowRight size={13} weight="bold" style={{position:"relative",zIndex:1}}/>
+        </button>
+        <button className="cta-ghost" onClick={()=>goTo("contact")}>Get In Touch</button>
+      </motion.div>
+
+      <motion.div initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.8,delay:.7}}
+        style={{ display:"flex",gap:0,borderTop:`1px solid rgba(0,240,255,0.1)`,paddingTop:24 }}>
+        {[
+          {n:"10+",l:"Projects Built"},
+          {n:"1+", l:"Years Exp."},
+          {n:"14+",l:"Technologies"},
+          {n:"7",  l:"Live Products"},
+        ].map((s,i)=>(
+          <div key={s.l} style={{ flex:1,paddingRight:20,borderRight:i<3?`1px solid rgba(0,240,255,0.07)`:"none",marginRight:i<3?20:0 }}>
+            <div className="f-display" style={{ fontSize:"clamp(26px,3.5vw,40px)",fontWeight:700,color:i===0?C.cyan:C.white,lineHeight:1,textShadow:i===0?`0 0 28px ${C.cyan}44`:"none" }}>{s.n}</div>
+            <div className="f-mono" style={{ fontSize:8,color:C.muted,marginTop:5,letterSpacing:".12em",textTransform:"uppercase" }}>{s.l}</div>
+          </div>
+        ))}
+      </motion.div>
+    </div>
+
+    <div className="sdrop" style={{ position:"absolute",bottom:36,left:"7vw",display:"flex",alignItems:"center",gap:12 }}>
+      <div style={{ width:1,height:50,background:`linear-gradient(to bottom,transparent,${C.cyan})` }}/>
+      <span className="f-mono" style={{ fontSize:8,color:C.muted,letterSpacing:".22em",textTransform:"uppercase" }}>Scroll</span>
+    </div>
+  </section>
+);
+
+// ════════════════════════════════════════════════════════════════
+// ABOUT
+// ════════════════════════════════════════════════════════════════
+const About = () => (
+  <section id="about" className="sec">
+    <div className="ghost">01</div>
+    <div className="about-grid" style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"6vw",alignItems:"center",position:"relative",zIndex:1,maxWidth:1100 }}>
+      <FadeUp delay={0} x={-28}>
+        <div className="ap-wrap">
+          <img src={image} alt="Abdikarim" style={{ width:"100%",display:"block",objectFit:"cover",objectPosition:"top",aspectRatio:"3/4",filter:"grayscale(18%) contrast(1.04)",position:"relative",zIndex:1 }}/>
+          <div style={{ position:"absolute",bottom:0,left:0,right:0,height:3,background:C.cyan,boxShadow:`0 0 20px ${C.cyan}`,zIndex:2 }}/>
+          <div className="f-mono" style={{ position:"absolute",top:22,left:0,background:C.cyan,color:C.bg,padding:"6px 12px",fontSize:9,letterSpacing:".18em",textTransform:"uppercase",writingMode:"vertical-rl",transform:"rotate(180deg)",zIndex:2 }}>
+            Frontend Dev — 2024
+          </div>
+        </div>
+      </FadeUp>
+
+      <div>
+        <FadeUp delay={0.1}><div className="eyebrow">01 — About</div></FadeUp>
+        <FadeUp delay={0.18}>
+          <h2 className="f-display" style={{ fontSize:"clamp(38px,5vw,68px)",fontWeight:700,lineHeight:.9,marginBottom:32,color:C.white }}>
+            I BUILD<br/>
+            <span style={{ color:"transparent",WebkitTextStroke:`1.5px ${C.white}` }}>THINGS</span><br/>
+            THAT <span style={{ color:C.cyan,textShadow:`0 0 40px ${C.cyan}44` }}>WORK.</span>
+          </h2>
+        </FadeUp>
+        <FadeUp delay={0.25}>
+          <p style={{ fontSize:15,fontWeight:300,color:C.muted,lineHeight:1.95,marginBottom:18 }}>
+            Frontend Developer with 1+ year building{" "}
+            <span style={{ color:C.white }}>dashboards, landing pages, and mobile UIs</span>{" "}
+            that solve real problems for real clients.
+          </p>
+        </FadeUp>
+        <FadeUp delay={0.31}>
+          <p style={{ fontSize:15,fontWeight:300,color:C.muted,lineHeight:1.95,marginBottom:40 }}>
+            Stack: <span style={{ color:C.white }}>React, Vue, TypeScript, Firebase, React Native.</span>{" "}
+            I care about the details — spacing, performance, and micro-interactions.
+          </p>
+        </FadeUp>
+        <FadeUp delay={0.37}>
+          <div style={{ display:"grid",gridTemplateColumns:"repeat(3,1fr)",borderTop:`1px solid rgba(0,240,255,0.09)` }}>
+            {[{n:"10+",l:"Projects"},{n:"1+",l:"Years"},{n:"14+",l:"Tech"}].map((m,i)=>(
+              <div key={m.l} style={{ padding:"18px 14px",borderRight:i<2?`1px solid rgba(0,240,255,0.07)`:"none" }}>
+                <div className="f-display" style={{ fontSize:32,fontWeight:700,color:C.cyan,lineHeight:1 }}>{m.n}</div>
+                <div className="f-mono" style={{ fontSize:9,color:C.muted,marginTop:4,letterSpacing:".14em",textTransform:"uppercase" }}>{m.l}</div>
               </div>
             ))}
-          </FadeUp>
-
-          {/* Socials */}
-          <FadeUp delay={.32}>
-            <div style={{ display:"flex", gap:0, marginTop:36, border:`1px solid ${BORDER}` }}>
-              {[
-                { href:"https://www.linkedin.com/in/abdikarim-dev-b6a94b388/", icon:<LinkedinLogo size={18}/>, label:"LinkedIn" },
-                { href:"https://github.com/AbdikarimDev/",                      icon:<GithubLogo   size={18}/>, label:"GitHub"   },
-                { href:"https://x.com/AbdikarimD31284",                         icon:<TwitterLogo  size={18}/>, label:"Twitter"  },
-              ].map((s,i) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
-                  aria-label={s.label}
-                  style={{
-                    flex:1, display:"flex", alignItems:"center", justifyContent:"center",
-                    padding:"20px 0", color:MUTED, textDecoration:"none",
-                    borderRight: i<2 ? `1px solid ${BORDER}` : "none",
-                    transition:"background .25s, color .25s",
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background=MAG; e.currentTarget.style.color="#fff"; }}
-                  onMouseLeave={e => { e.currentTarget.style.background="transparent"; e.currentTarget.style.color=MUTED; }}
-                >{s.icon}</a>
-              ))}
-            </div>
-          </FadeUp>
-        </div>
-
-        {/* Form */}
-        <FadeUp delay={.2} x={40} y={0}>
-          <form ref={formRef} onSubmit={sendEmail}
-            style={{ display:"flex", flexDirection:"column" }}>
-            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"0 20px" }}>
-              {[
-                { name:"from_name",  label:"Your Name",    type:"text"  },
-                { name:"from_email", label:"Email",        type:"email" },
-              ].map(f => (
-                <div key={f.name} className="ffield">
-                  <input type={f.type} name={f.name} placeholder=" " required />
-                  <label>{f.label}</label>
-                </div>
-              ))}
-            </div>
-            <div className="ffield">
-              <input type="text" name="subject" placeholder=" " required />
-              <label>Subject</label>
-            </div>
-            <div className="ffield">
-              <textarea name="message" rows={5} placeholder=" " required style={{ resize:"none" }} />
-              <label>Message</label>
-            </div>
-            <button type="submit" className="btn-mag"
-              style={{ width:"100%", justifyContent:"center", marginTop:8, fontSize:20 }}>
-              SEND MESSAGE →
-            </button>
-          </form>
+          </div>
         </FadeUp>
       </div>
     </div>
   </section>
 );
 
-// ─── Footer ───────────────────────────────────────────────────────────────────
-const Footer = () => (
-  <footer style={{
-    borderTop:`1px solid ${BORDER}`, padding:"20px 7vw 20px 80px",
-    display:"flex", alignItems:"center", justifyContent:"space-between",
-    background:BASE,
-  }}>
-    <span className="mono" style={{ fontSize:9, color:MUTED, letterSpacing:".1em" }}>
-      © {new Date().getFullYear()} <span style={{ color:MAG }}>Abdikarim</span>. Built with React.
-    </span>
-    <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-      <div className="pulse" style={{ width:5, height:5, background:LIME, borderRadius:"50%", boxShadow:`0 0 8px ${LIME}` }} />
-      <span className="mono" style={{ fontSize:9, color:MUTED, letterSpacing:".1em" }}>
-        Frontend Developer
-      </span>
+// ════════════════════════════════════════════════════════════════
+// SKILLS
+// ════════════════════════════════════════════════════════════════
+const Skills = () => (
+  <section id="skills" className="sec" style={{ background:"rgba(4,4,18,0.5)",backdropFilter:"blur(12px)" }}>
+    <div className="ghost">02</div>
+    <div style={{ position:"relative",zIndex:1,maxWidth:860 }}>
+      <FadeUp delay={0}><div className="eyebrow">02 — Skills</div></FadeUp>
+      <FadeUp delay={.08}>
+        <h2 className="f-display" style={{ fontSize:"clamp(42px,6vw,78px)",fontWeight:700,lineHeight:.88,marginBottom:56,color:C.white }}>
+          MY <span style={{ color:C.cyan }}>STACK</span>
+          <span style={{ color:"transparent",WebkitTextStroke:`1.5px ${C.white}` }}>.</span>
+        </h2>
+      </FadeUp>
+      <FadeUp delay={.13}>
+        <div className="f-mono" style={{ fontSize:10,color:C.cyanD,letterSpacing:".18em",marginBottom:18 }}>
+          $ ls -la /skills/ --sort=proficiency
+        </div>
+      </FadeUp>
+
+      <div style={{ borderTop:`1px solid rgba(0,240,255,0.07)` }}>
+        {SKILLS.map((s,i)=>(
+          <motion.div key={i} className="sk-row"
+            initial={{ opacity:0,x:-20 }}
+            whileInView={{ opacity:1,x:0 }}
+            viewport={{ once:true }}
+            transition={{ delay:i*.04,duration:.55,ease:[.22,1,.36,1] }}>
+            <div className="sk-num">{String(i+1).padStart(2,"0")}</div>
+            <div className="sk-nm">{s.name}</div>
+            <div className="sk-cat">{s.cat}</div>
+            <div className="sk-bar"><div className="sk-fill" style={{ width:`${s.pct}%` }}/></div>
+          </motion.div>
+        ))}
+      </div>
+      <FadeUp delay={.6}>
+        <div className="f-mono" style={{ fontSize:9,color:C.muted,marginTop:14,letterSpacing:".14em" }}>
+          // {SKILLS.length} technologies · always learning more
+        </div>
+      </FadeUp>
     </div>
-  </footer>
+  </section>
 );
 
-// ══════════════════════════════════════════════════════════════════════════════
-//  ROOT
-// ══════════════════════════════════════════════════════════════════════════════
-export default function Portfolio() {
-  const [loaded,    setLoaded]    = useState(false);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const scrollY  = useRef(0);
-  const formRef  = useRef();
-  const progRef  = useRef(null);
+// ════════════════════════════════════════════════════════════════
+// PROJECTS
+// ════════════════════════════════════════════════════════════════
+const Projects = () => (
+  <section id="projects" className="sec" style={{ minHeight:"auto",paddingBottom:120 }}>
+    <div className="ghost">03</div>
+    <div style={{ position:"relative",zIndex:1,width:"100%" }}>
+      <FadeUp delay={0}><div className="eyebrow">03 — Work</div></FadeUp>
+      <FadeUp delay={.08}>
+        <h2 className="f-display" style={{ fontSize:"clamp(42px,6vw,78px)",fontWeight:700,lineHeight:.88,marginBottom:60,color:C.white }}>
+          FEATURED <span style={{ color:C.cyan,textShadow:`0 0 60px ${C.cyan}28` }}>PROJECTS</span>
+          <span style={{ color:"transparent",WebkitTextStroke:`1.5px ${C.white}` }}>.</span>
+        </h2>
+      </FadeUp>
 
-  // Scroll tracking
+      {/* Cinematic card grid */}
+      <PhotoProvider>
+        <div className="feat-grid" style={{ display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:2,marginBottom:80 }}>
+          {FEATURED.map((p,idx)=>(
+            <motion.div key={p.id} className="pc"
+              style={{ height:idx===1?510:400 }}
+              initial={{ opacity:0,y:52 }}
+              whileInView={{ opacity:1,y:0 }}
+              viewport={{ once:true }}
+              transition={{ delay:idx*.13,duration:.85,ease:[.22,1,.36,1] }}>
+              <PhotoView src={p.shots[0]}>
+                <img src={p.shots[0]} alt={p.title} className="pc-img" style={{ height:"100%",cursor:"zoom-in" }}/>
+              </PhotoView>
+              <div className="pc-ov">
+                <div className="pc-num">{p.num} — {p.year}</div>
+                <div className="pc-title">{p.title}</div>
+                <div className="pc-sub">{p.sub}</div>
+                <div className="pc-desc">{p.desc}</div>
+                <div className="pc-tags">
+                  {p.tags.map(t=><span key={t} className="pc-tag">{t}</span>)}
+                </div>
+                <div style={{ display:"flex",gap:4,marginTop:10 }}>
+                  {p.shots.slice(1).map((img,j)=>(
+                    <PhotoView key={j} src={img}>
+                      <img src={img} alt="" style={{ width:42,height:30,objectFit:"cover",cursor:"zoom-in",opacity:.55,border:`1px solid rgba(0,240,255,0.18)`,transition:"opacity .2s" }}
+                        onMouseEnter={e=>e.currentTarget.style.opacity="1"}
+                        onMouseLeave={e=>e.currentTarget.style.opacity=".55"}/>
+                    </PhotoView>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </PhotoProvider>
+
+      {/* Public — table rows */}
+      <FadeUp delay={0}>
+        <div style={{ display:"flex",alignItems:"center",gap:20,marginBottom:18 }}>
+          <h3 className="f-display" style={{ fontSize:"clamp(16px,2vw,22px)",fontWeight:400,color:C.muted,letterSpacing:".08em",whiteSpace:"nowrap" }}>
+            PUBLIC WORK
+          </h3>
+          <div style={{ flex:1,height:1,background:`rgba(0,240,255,0.07)` }}/>
+        </div>
+      </FadeUp>
+
+      <div style={{ borderTop:`1px solid rgba(0,240,255,0.05)` }}>
+        {PUBLIC.map((p,i)=>(
+          <motion.a key={p.id} href={p.link} target="_blank" rel="noopener noreferrer"
+            className="pub"
+            initial={{ opacity:0,x:-18 }}
+            whileInView={{ opacity:1,x:0 }}
+            viewport={{ once:true }}
+            transition={{ delay:i*.09,duration:.6,ease:[.22,1,.36,1] }}>
+            <div className="pub-num">{p.num}</div>
+            <img src={p.img} alt={p.title} className="pub-img"/>
+            <div className="pub-title">{p.title}</div>
+            <div className="pub-sub">{p.sub}</div>
+            <div style={{ display:"flex",gap:6,marginRight:22 }}>
+              {p.tags.slice(0,2).map(t=>(
+                <span key={t} className="f-mono" style={{ fontSize:8,border:`1px solid rgba(0,240,255,0.09)`,padding:"3px 8px",color:C.muted,letterSpacing:".08em" }}>{t}</span>
+              ))}
+            </div>
+            <ArrowUpRight size={15} className="pub-arr"/>
+          </motion.a>
+        ))}
+      </div>
+    </div>
+  </section>
+);
+
+// ════════════════════════════════════════════════════════════════
+// CONTACT
+// ════════════════════════════════════════════════════════════════
+const Contact = ({ formRef, sendEmail }) => (
+  <section id="contact" className="sec" style={{ background:"rgba(2,2,14,0.65)",backdropFilter:"blur(20px)" }}>
+    <div className="ghost">04</div>
+    <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"7vw",alignItems:"start",position:"relative",zIndex:1,maxWidth:1100 }}>
+      <div>
+        <FadeUp delay={0}><div className="eyebrow">04 — Contact</div></FadeUp>
+        <FadeUp delay={.1}>
+          <h2 className="f-display" style={{ fontSize:"clamp(44px,6.5vw,85px)",fontWeight:900,lineHeight:.85,marginBottom:26,color:C.white }}>
+            LET'S<br/>
+            <span style={{ color:C.cyan,textShadow:`0 0 60px ${C.cyan}44` }}>WORK</span><br/>
+            <span style={{ color:"transparent",WebkitTextStroke:`1.5px ${C.white}` }}>TOGETHER</span>
+            <span style={{ color:C.cyan }}>.</span>
+          </h2>
+        </FadeUp>
+        <FadeUp delay={.2}>
+          <p style={{ fontSize:14,fontWeight:300,color:C.muted,lineHeight:1.95,marginBottom:44 }}>
+            Have a project in mind or want to discuss opportunities? I'm always open to interesting projects and collaborations.
+          </p>
+        </FadeUp>
+        <FadeUp delay={.28}>
+          {[
+            { icon:<EnvelopeSimple size={15}/>, label:"Email", val:"abdikarim.dev01@gmail.com", href:"mailto:abdikarim.dev01@gmail.com" },
+            { icon:<GlobeHemisphereEast size={15}/>, label:"Status", val:"Open to interesting projects" },
+          ].map((item,i)=>(
+            <div key={i} style={{ display:"flex",alignItems:"center",gap:16,padding:"15px 0",borderBottom:`1px solid rgba(0,240,255,0.06)` }}>
+              <div style={{ width:36,height:36,border:`1px solid rgba(0,240,255,0.18)`,display:"flex",alignItems:"center",justifyContent:"center",color:C.cyan,flexShrink:0 }}>{item.icon}</div>
+              <div>
+                <div className="f-mono" style={{ fontSize:8,color:C.muted,textTransform:"uppercase",letterSpacing:".18em",marginBottom:3 }}>{item.label}</div>
+                {item.href
+                  ? <a href={item.href} style={{ fontSize:11,color:C.white,textDecoration:"none",fontFamily:"'IBM Plex Mono',monospace",transition:"color .2s" }}
+                      onMouseEnter={e=>e.currentTarget.style.color=C.cyan}
+                      onMouseLeave={e=>e.currentTarget.style.color=C.white}>{item.val}</a>
+                  : <span style={{ fontSize:11,color:C.white,fontFamily:"'IBM Plex Mono',monospace" }}>{item.val}</span>}
+              </div>
+            </div>
+          ))}
+        </FadeUp>
+        <FadeUp delay={.36}>
+          <div style={{ display:"flex",gap:1,marginTop:34,border:`1px solid rgba(0,240,255,0.1)` }}>
+            {[
+              { href:"https://www.linkedin.com/in/abdikarim-dev-b6a94b388/",icon:<LinkedinLogo size={16}/>,label:"LinkedIn" },
+              { href:"https://github.com/AbdikarimDev/",icon:<GithubLogo size={16}/>,label:"GitHub" },
+              { href:"https://x.com/AbdikarimD31284",icon:<TwitterLogo size={16}/>,label:"Twitter" },
+            ].map((s,i)=>(
+              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer"
+                style={{ flex:1,display:"flex",alignItems:"center",justifyContent:"center",padding:"17px 0",color:C.muted,textDecoration:"none",borderRight:i<2?`1px solid rgba(0,240,255,0.07)`:"none",transition:"background .25s,color .25s" }}
+                onMouseEnter={e=>{e.currentTarget.style.background=C.cyan;e.currentTarget.style.color=C.bg;}}
+                onMouseLeave={e=>{e.currentTarget.style.background="transparent";e.currentTarget.style.color=C.muted;}}>
+                {s.icon}
+              </a>
+            ))}
+          </div>
+        </FadeUp>
+      </div>
+
+      <FadeUp delay={.2} x={28}>
+        <form ref={formRef} onSubmit={sendEmail} style={{ display:"flex",flexDirection:"column" }}>
+          <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0 22px" }}>
+            {[{name:"from_name",label:"Name",type:"text"},{name:"from_email",label:"Email",type:"email"}].map(f=>(
+              <div key={f.name} className="cf">
+                <input type={f.type} name={f.name} placeholder=" " required/>
+                <label>{f.label}</label>
+              </div>
+            ))}
+          </div>
+          <div className="cf"><input type="text" name="subject" placeholder=" " required/><label>Subject</label></div>
+          <div className="cf"><textarea name="message" rows={5} placeholder=" " required/><label>Message</label></div>
+          <button type="submit" className="cta" style={{ width:"100%",justifyContent:"center",marginTop:8,fontSize:13 }}>
+            <span>Send Message</span><ArrowRight size={13} weight="bold" style={{position:"relative",zIndex:1}}/>
+          </button>
+        </form>
+      </FadeUp>
+    </div>
+  </section>
+);
+
+// ════════════════════════════════════════════════════════════════
+// ROOT
+// ════════════════════════════════════════════════════════════════
+export default function Portfolio() {
+  const [loaded,   setLoaded]   = useState(false);
+  const [active,   setActive]   = useState(0);
+  const [scrolled, setScrolled] = useState(false);
+
+  const scrollProg = useRef(0);
+  const formRef    = useRef();
+  const progRef    = useRef(null);
+  const lenis      = useRef(null);
+
+  const goTo = useCallback((id) => {
+    document.getElementById(id)?.scrollIntoView({ behavior:"smooth" });
+  }, []);
+
   useEffect(() => {
     if (!loaded) return;
 
-    const onScroll = () => {
-      const scroll = window.scrollY;
-      const limit  = document.body.scrollHeight - window.innerHeight;
-      scrollY.current = scroll;
+    lenis.current = new Lenis({
+      duration: 1.9,
+      easing: t => Math.min(1, 1.001 - Math.pow(2,-10*t)),
+      smoothWheel: true,
+    });
 
-      if (progRef.current) {
-        progRef.current.style.width = (scroll / Math.max(limit, 1) * 100) + "%";
-      }
-
-      const ids = ["home","about","skills","process","projects","contact"];
-      let newIdx = 0;
-      ids.forEach((id,i) => {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) newIdx = i;
-      });
-      setActiveIdx(newIdx);
+    const onScroll = ({ scroll, limit }) => {
+      const prog = Math.min(scroll / Math.max(limit,1), 1);
+      scrollProg.current = prog;
+      setScrolled(scroll > 60);
+      if (progRef.current) progRef.current.style.width = (prog*100)+"%";
+      const off = scroll + window.innerHeight*.45;
+      let idx = 0;
+      SECTIONS.forEach((id,i)=>{ const el=document.getElementById(id); if(el&&el.offsetTop<=off)idx=i; });
+      setActive(idx);
     };
 
-    window.addEventListener("scroll", onScroll, { passive:true });
-    return () => window.removeEventListener("scroll", onScroll);
+    lenis.current.on("scroll", onScroll);
+    const raf = t => { lenis.current?.raf(t); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    return () => lenis.current?.destroy();
   }, [loaded]);
 
-  // Rail label
-  const SECTION_LABELS = ["INIT_00","BUILD_01","DEPLOY_02","PROCESS_03","SHIP_04","CONNECT_05"];
-
-  const sendEmail = e => {
+  const sendEmail = (e) => {
     e.preventDefault();
-    emailjs.sendForm(
-      "service_xgiqm6j",
-      "template_3ooghfz",
-      formRef.current,
-      "kr4s2Oa78VlQNVqCR"
-    )
-      .then(()  => { toast.success("Message sent!"); formRef.current.reset(); })
-      .catch(() => toast.error("Failed to send."));
+    emailjs.sendForm("service_xgiqm6j","template_3ooghfz",formRef.current,"kr4s2Oa78VlQNVqCR")
+      .then(()=>{ toast.success("Message sent!"); formRef.current.reset(); })
+      .catch(()=>toast.error("Failed to send."));
   };
 
   return (
     <>
-      <GlobalStyles />
-      <Cursor />
-      <div id="noise" />
+      <G/>
+      <Cursor/>
+      <div id="noise"/>
 
-      {/* Cinematic loader */}
       <AnimatePresence>
-        {!loaded && <Loader onDone={() => setLoaded(true)} />}
+        {!loaded && <Loader onDone={()=>setLoaded(true)}/>}
       </AnimatePresence>
 
       {loaded && (
         <>
-          <Scene scrollY={scrollY} />
-          <div id="prog" ref={progRef} />
+          <VideoScrub scrollProg={scrollProg}/>
+          <ThreeScene prog={scrollProg}/>
+          <div id="vig"/>
+          <div id="prog" ref={progRef}/>
 
-          {/* Left compile rail */}
-          <div id="left-rail">
-            <div id="rail-label">
-              {SECTION_LABELS[activeIdx]}
-            </div>
-          </div>
-
-          {/* Dot nav */}
-          <div id="dot-nav">
-            {["home","about","skills","process","projects","contact"].map((id,i) => (
-              <div key={id}
-                className={`dot-wrap${activeIdx===i?" active":""}`}
-                onClick={() => document.getElementById(id)?.scrollIntoView({ behavior:"smooth" })}
-                title={id}
-              >
-                <span className="dot-label">{id}</span>
-                <div className="dot" />
+          {/* Side dots */}
+          <div id="side-left">
+            {SECTIONS.map((s,i)=>(
+              <div key={s} className={`s-dot${active===i?" active":""}`}
+                onClick={()=>goTo(s)} title={s}>
+                <span className="s-dot-lbl">{s}</span>
               </div>
             ))}
           </div>
 
-          <Nav active={activeIdx} />
+          <Nav active={active} scrolled={scrolled} goTo={goTo}/>
 
-          <div style={{ position:"relative", zIndex:10 }}>
-            <Hero />
-            <Divider1 />
-            <About />
-            <Divider2 />
-            <Skills />
-            <Divider3 />
-            <Process />
-            <Divider4 />
-            <Projects />
-            <Divider5 />
-            <Contact formRef={formRef} sendEmail={sendEmail} />
-            <Footer />
+          <div id="content">
+            <Hero goTo={goTo}/>
+            <Div items={["React","Vue 3","TypeScript","React Native","Firebase","Tailwind","Figma","Laravel","Git","Vite","Postman","Pinia"]}/>
+            <About/>
+            <Div items={["Frontend","Mobile","Backend","Design","Build","Ship","Deploy","Craft"]}/>
+            <Skills/>
+            <Div items={["Client Dashboard","DailyTrack","FreshBowl","NovaPOS","TaskFlow","Moshify","Whitepace"]}/>
+            <Projects/>
+            <Div items={["Let's Talk","Open to Work","Get In Touch","Hire Me","Let's Build","Collaborate"]}/>
+            <Contact formRef={formRef} sendEmail={sendEmail}/>
+
+            <footer style={{ padding:"20px 7vw",display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:`1px solid rgba(0,240,255,0.05)`,background:"rgba(2,2,10,0.88)",backdropFilter:"blur(12px)" }}>
+              <span className="f-mono" style={{ fontSize:9,color:C.muted,letterSpacing:".12em" }}>
+                © {new Date().getFullYear()} <span style={{ color:C.cyan }}>Abdikarim</span>. Built with React.
+              </span>
+              <div style={{ display:"flex",alignItems:"center",gap:8 }}>
+                <div style={{ width:4,height:4,borderRadius:"50%",background:C.cyan,boxShadow:`0 0 8px ${C.cyan}` }}/>
+                <span className="f-mono" style={{ fontSize:9,color:C.muted,letterSpacing:".12em" }}>Frontend Developer</span>
+              </div>
+            </footer>
           </div>
 
           <Toaster position="bottom-right" toastOptions={{
-            style:{
-              background:PANEL, color:WHITE,
-              border:`1px solid ${MAG}`,
-              fontFamily:"'Space Mono',monospace",
-              fontSize:11, borderRadius:0,
-              boxShadow:`0 0 20px ${MAG}44`,
-            },
-          }} />
+            style:{ background:"#04040a",color:C.white,border:`1px solid ${C.cyan}`,fontFamily:"'IBM Plex Mono',monospace",fontSize:11,borderRadius:0,boxShadow:`0 0 24px ${C.cyan}28` },
+          }}/>
         </>
       )}
     </>
