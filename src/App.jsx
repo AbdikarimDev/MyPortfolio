@@ -1174,7 +1174,7 @@ export default function Portfolio() {
             <Skills/>
             <Div items={["Client Dashboard","DailyTrack","FreshBowl","NovaPOS","TaskFlow","Moshify","Whitepace"]}/>
             <Projects/>
-            <Div items={["Let's Talk","Open to Work","Get In Touch","Hire Me","Let's Build","Collaborate"]}/>
+            <Div items={["Let's Talk","Get In Touch","Let's Build","Collaborate"]}/>
             <Contact formRef={formRef} sendEmail={sendEmail}/>
 
             <footer style={{ padding:"20px 7vw",display:"flex",justifyContent:"space-between",alignItems:"center",borderTop:`1px solid rgba(0,240,255,0.05)`,background:"rgba(2,2,10,0.88)",backdropFilter:"blur(12px)" }}>
