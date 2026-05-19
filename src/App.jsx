@@ -7,7 +7,7 @@
 import React, {
   useState, useEffect, useRef, useCallback, Suspense,
 } from "react";
-// import emailjs from "@emailjs/browser";
+import emailjs from "@emailjs/browser";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Float, Sparkles, Stars, MeshDistortMaterial, PerspectiveCamera } from "@react-three/drei";
 import { motion, AnimatePresence, useInView } from "framer-motion";
